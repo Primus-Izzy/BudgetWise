@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <title>BudgetWise</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      color: #333;
+      background: #f8f9fa;
+      line-height: 1.5;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #4CAF50 0%, #2E7D32 100%);
+      color: white;
+      padding: 20px;
+      text-align: center;
+      border-radius: 0 0 12px 12px;
+      margin-bottom: 20px;
+    }
+
+    .header h1 {
+      font-size: 24px;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    .header p {
+      font-size: 12px;
+      opacity: 0.9;
+    }
+
+    .container {
+      padding: 0 20px 20px;
+    }
+
+    .summary-cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+
+    .summary-card {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .summary-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, #4CAF50, #81C784);
+    }
+
+    .summary-card.expense::before {
+      background: linear-gradient(90deg, #F44336, #EF5350);
+    }
+
+    .summary-card.net::before {
+      background: linear-gradient(90deg, #2196F3, #42A5F5);
+    }
+
+    .card-value {
+      font-size: 24px;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    .card-value.positive {
+      color: #4CAF50;
+    }
+
+    .card-value.negative {
+      color: #F44336;
+    }
+
+    .card-value.neutral {
+      color: #2196F3;
+    }
+
+    .card-label {
+      font-size: 12px;
+      color: #666;
+      text-transform: uppercase;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+
+    .card-subtitle {
+      font-size: 10px;
+      color: #999;
+      margin-top: 2px;
+    }
+
+    .section {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+      margin-bottom: 20px;
+      overflow: hidden;
+    }
+
+    .section-header {
+      background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+      padding: 15px 20px;
+      border-bottom: 1px solid #dee2e6;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .section-title {
+      font-weight: 600;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-title i {
+      color: #4CAF50;
+      font-size: 18px;
+    }
+
+    .section-content {
+      padding: 20px;
+    }
+
+    .quick-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .btn {
+      background: #4CAF50;
+      color: white;
+      border: none;
+      padding: 12px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+      text-decoration: none;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .btn:hover {
+      background: #45a049;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(76, 175, 80, 0.3);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: #4CAF50;
+      border: 2px solid #4CAF50;
+    }
+
+    .btn-outline:hover {
+      background: #4CAF50;
+      color: white;
+    }
+
+    .btn-secondary {
+      background: #2196F3;
+    }
+
+    .btn-secondary:hover {
+      background: #1976D2;
+      box-shadow: 0 4px 12px rgba(33, 150, 243, 0.3);
+    }
+
+    .btn-warning {
+      background: #FF9800;
+    }
+
+    .btn-warning:hover {
+      background: #F57C00;
+      box-shadow: 0 4px 12px rgba(255, 152, 0, 0.3);
+    }
+
+    .btn-full {
+      grid-column: 1 / -1;
+      padding: 16px;
+      font-size: 14px;
+    }
+
+    .budget-list {
+      max-height: 300px;
+      overflow-y: auto;
+    }
+
+    .budget-item {
+      display: flex;
+      align-items: center;
+      padding: 15px 0;
+      border-bottom: 1px solid #f0f0f0;
+    }
+
+    .budget-item:last-child {
+      border-bottom: none;
+    }
+
+    .budget-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: #4CAF50;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: 15px;
+      flex-shrink: 0;
+    }
+
+    .budget-info {
+      flex: 1;
+    }
+
+    .budget-category {
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    .budget-amounts {
+      font-size: 12px;
+      color: #666;
+    }
+
+    .budget-progress {
+      margin-top: 8px;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 6px;
+      background: #f0f0f0;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: #4CAF50;
+      transition: width 0.3s ease;
+    }
+
+    .progress-fill.warning {
+      background: #FF9800;
+    }
+
+    .progress-fill.danger {
+      background: #F44336;
+    }
+
+    .progress-text {
+      font-size: 11px;
+      color: #666;
+      margin-top: 2px;
+      text-align: right;
+    }
+
+    .transaction-list {
+      max-height: 250px;
+      overflow-y: auto;
+    }
+
+    .transaction-item {
+      display: flex;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid #f0f0f0;
+    }
+
+    .transaction-item:last-child {
+      border-bottom: none;
+    }
+
+    .transaction-icon {
+      width: 35px;
+      height: 35px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: 12px;
+      flex-shrink: 0;
+      font-size: 14px;
+    }
+
+    .transaction-icon.income {
+      background: #E8F5E8;
+      color: #4CAF50;
+    }
+
+    .transaction-icon.expense {
+      background: #FFEBEE;
+      color: #F44336;
+    }
+
+    .transaction-info {
+      flex: 1;
+    }
+
+    .transaction-description {
+      font-weight: 500;
+      margin-bottom: 2px;
+    }
+
+    .transaction-details {
+      font-size: 11px;
+      color: #666;
+    }
+
+    .transaction-amount {
+      font-weight: 600;
+    }
+
+    .transaction-amount.income {
+      color: #4CAF50;
+    }
+
+    .transaction-amount.expense {
+      color: #F44336;
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.5);
+      z-index: 1000;
+    }
+
+    .modal-content {
+      background: white;
+      width: 90%;
+      max-width: 500px;
+      margin: 50px auto;
+      border-radius: 12px;
+      padding: 25px;
+      max-height: 80vh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      padding-bottom: 15px;
+      border-bottom: 1px solid #e9ecef;
+    }
+
+    .modal-header h3 {
+      margin: 0;
+      color: #333;
+    }
+
+    .close {
+      background: none;
+      border: none;
+      font-size: 24px;
+      color: #999;
+      cursor: pointer;
+      padding: 0;
+      width: 30px;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      transition: all 0.2s ease;
+    }
+
+    .close:hover {
+      background: #f0f0f0;
+      color: #333;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 600;
+      color: #333;
+      font-size: 14px;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 12px 16px;
+      border: 2px solid #e1e5e9;
+      border-radius: 8px;
+      font-size: 14px;
+      transition: all 0.2s ease;
+      background: #fafafa;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: #4CAF50;
+      box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.1);
+      background: white;
+    }
+
+    .form-row {
+      display: flex;
+      gap: 15px;
+    }
+
+    .form-row .form-group {
+      flex: 1;
+    }
+
+    .form-select {
+      appearance: none;
+      background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6,9 12,15 18,9'%3e%3c/polyline%3e%3c/svg%3e");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      background-size: 20px;
+      padding-right: 40px;
+    }
+
+    .help-text {
+      font-size: 12px;
+      color: #666;
+      margin-top: 5px;
+    }
+
+    .alert {
+      padding: 15px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .alert-info {
+      background: #E3F2FD;
+      border: 1px solid #BBDEFB;
+      color: #1565C0;
+    }
+
+    .alert-success {
+      background: #E8F5E8;
+      border: 1px solid #C8E6C9;
+      color: #2E7D32;
+    }
+
+    .alert-warning {
+      background: #FFF8E1;
+      border: 1px solid #FFECB3;
+      color: #F57F17;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: #666;
+    }
+
+    .empty-state i {
+      font-size: 48px;
+      color: #ddd;
+      margin-bottom: 15px;
+    }
+
+    .empty-state h3 {
+      margin-bottom: 8px;
+      color: #333;
+    }
+
+    .empty-state p {
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .loading {
+      display: none;
+      text-align: center;
+      padding: 30px;
+    }
+
+    .spinner {
+      border: 3px solid #f3f3f3;
+      border-top: 3px solid #4CAF50;
+      border-radius: 50%;
+      width: 30px;
+      height: 30px;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 15px;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+
+    .stat-item {
+      text-align: center;
+      padding: 15px;
+      background: #f8f9fa;
+      border-radius: 8px;
+      border: 1px solid #e9ecef;
+    }
+
+    .stat-value {
+      font-size: 20px;
+      font-weight: 700;
+      color: #4CAF50;
+      margin-bottom: 5px;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: #666;
+      text-transform: uppercase;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1><i class="fas fa-wallet"></i> BudgetWise</h1>
+    <p>The easiest way to manage your money</p>
+  </div>
+
+  <div class="container">
+    <!-- Financial Summary -->
+    <div class="summary-cards">
+      <div class="summary-card">
+        <div class="card-value positive" id="totalIncome">$0</div>
+        <div class="card-label">Income</div>
+        <div class="card-subtitle">This month</div>
+      </div>
+      <div class="summary-card expense">
+        <div class="card-value negative" id="totalExpenses">$0</div>
+        <div class="card-label">Expenses</div>
+        <div class="card-subtitle">This month</div>
+      </div>
+      <div class="summary-card net">
+        <div class="card-value neutral" id="netAmount">$0</div>
+        <div class="card-label">Net Amount</div>
+        <div class="card-subtitle">Income - Expenses</div>
+      </div>
+      <div class="summary-card">
+        <div class="card-value neutral" id="savingsRate">0%</div>
+        <div class="card-label">Savings Rate</div>
+        <div class="card-subtitle">Financial health</div>
+      </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="section">
+      <div class="section-header">
+        <div class="section-title">
+          <i class="fas fa-bolt"></i>
+          Quick Actions
+        </div>
+      </div>
+      <div class="section-content">
+        <div class="quick-actions">
+          <button class="btn" onclick="showAddTransaction()">
+            <i class="fas fa-plus"></i> Add Transaction
+          </button>
+          <button class="btn btn-secondary" onclick="showCreateBudget()">
+            <i class="fas fa-chart-pie"></i> New Budget
+          </button>
+          <button class="btn btn-outline" onclick="showDashboard()">
+            <i class="fas fa-chart-line"></i> Dashboard
+          </button>
+          <button class="btn btn-warning" onclick="importTransactions()">
+            <i class="fas fa-upload"></i> Import CSV
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Budget Overview -->
+    <div class="section">
+      <div class="section-header">
+        <div class="section-title">
+          <i class="fas fa-bullseye"></i>
+          Budget Overview
+        </div>
+        <button class="btn btn-outline" onclick="refreshBudgets()" style="padding: 6px 12px; font-size: 12px;">
+          <i class="fas fa-sync-alt"></i>
+        </button>
+      </div>
+      <div class="section-content">
+        <div id="budgetsList" class="budget-list">
+          <div class="loading">
+            <div class="spinner"></div>
+            <div>Loading budgets...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Transactions -->
+    <div class="section">
+      <div class="section-header">
+        <div class="section-title">
+          <i class="fas fa-history"></i>
+          Recent Transactions
+        </div>
+        <button class="btn btn-outline" onclick="refreshTransactions()" style="padding: 6px 12px; font-size: 12px;">
+          <i class="fas fa-sync-alt"></i>
+        </button>
+      </div>
+      <div class="section-content">
+        <div id="transactionsList" class="transaction-list">
+          <div class="loading">
+            <div class="spinner"></div>
+            <div>Loading transactions...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Monthly Stats -->
+    <div class="section">
+      <div class="section-header">
+        <div class="section-title">
+          <i class="fas fa-chart-bar"></i>
+          Monthly Stats
+        </div>
+      </div>
+      <div class="section-content">
+        <div class="stats-grid">
+          <div class="stat-item">
+            <div class="stat-value" id="monthlyTransactions">0</div>
+            <div class="stat-label">Transactions</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-value" id="topCategory">-</div>
+            <div class="stat-label">Top Category</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-value" id="avgTransaction">$0</div>
+            <div class="stat-label">Avg Amount</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Transaction Modal -->
+  <div id="addTransactionModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3><i class="fas fa-plus-circle"></i> Add Transaction</h3>
+        <button class="close" onclick="closeModal('addTransactionModal')">&times;</button>
+      </div>
+      
+      <form id="addTransactionForm">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Date</label>
+            <input type="date" class="form-control" id="transactionDate" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Type</label>
+            <select class="form-control form-select" id="transactionType" required>
+              <option value="expense">Expense</option>
+              <option value="income">Income</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Description</label>
+          <input type="text" class="form-control" id="transactionDescription" placeholder="Coffee, Salary, etc." required>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Amount ($)</label>
+            <input type="number" class="form-control" id="transactionAmount" placeholder="0.00" step="0.01" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Category</label>
+            <select class="form-control form-select" id="transactionCategory" required>
+              <option value="">Select category...</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Account</label>
+          <input type="text" class="form-control" id="transactionAccount" placeholder="Primary, Credit Card, etc." value="Primary">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Notes (Optional)</label>
+          <textarea class="form-control" id="transactionNotes" rows="2" placeholder="Additional details..."></textarea>
+        </div>
+
+        <div style="display: flex; gap: 15px; justify-content: flex-end; margin-top: 25px;">
+          <button type="button" class="btn btn-outline" onclick="closeModal('addTransactionModal')">Cancel</button>
+          <button type="submit" class="btn">
+            <i class="fas fa-plus"></i> Add Transaction
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Create Budget Modal -->
+  <div id="createBudgetModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3><i class="fas fa-bullseye"></i> Create Budget</h3>
+        <button class="close" onclick="closeModal('createBudgetModal')">&times;</button>
+      </div>
+      
+      <form id="createBudgetForm">
+        <div class="alert alert-info">
+          <i class="fas fa-info-circle"></i>
+          Set spending limits for your expense categories to stay on track.
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Category</label>
+          <select class="form-control form-select" id="budgetCategory" required>
+            <option value="">Select category...</option>
+          </select>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Budget Amount ($)</label>
+            <input type="number" class="form-control" id="budgetAmount" placeholder="500.00" step="0.01" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Period</label>
+            <select class="form-control form-select" id="budgetPeriod">
+              <option value="monthly">Monthly</option>
+              <option value="weekly">Weekly</option>
+              <option value="yearly">Yearly</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 15px; justify-content: flex-end; margin-top: 25px;">
+          <button type="button" class="btn btn-outline" onclick="closeModal('createBudgetModal')">Cancel</button>
+          <button type="submit" class="btn">
+            <i class="fas fa-bullseye"></i> Create Budget
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    let budgetWiseData = {};
+
+    // Initialize the interface
+    document.addEventListener('DOMContentLoaded', function() {
+      // Set today's date as default
+      document.getElementById('transactionDate').valueAsDate = new Date();
+      
+      loadBudgetWiseData();
+      
+      // Auto-refresh every 30 seconds
+      setInterval(loadBudgetWiseData, 30000);
+    });
+
+    // Load all BudgetWise data
+    function loadBudgetWiseData() {
+      google.script.run
+        .withSuccessHandler(function(data) {
+          budgetWiseData = data;
+          updateInterface();
+        })
+        .withFailureHandler(function(error) {
+          console.error('Error loading BudgetWise data:', error);
+          showError('Failed to load BudgetWise data');
+        })
+        .getBudgetWiseData();
+    }
+
+    // Update interface with loaded data
+    function updateInterface() {
+      updateSummaryCards();
+      updateBudgetsList();
+      updateTransactionsList();
+      updateMonthlyStats();
+      updateCategoryDropdowns();
+    }
+
+    // Update summary cards
+    function updateSummaryCards() {
+      const summary = budgetWiseData.summary || {};
+      
+      document.getElementById('totalIncome').textContent = formatCurrency(summary.totalIncome || 0);
+      document.getElementById('totalExpenses').textContent = formatCurrency(summary.totalExpenses || 0);
+      document.getElementById('netAmount').textContent = formatCurrency(summary.netAmount || 0);
+      document.getElementById('savingsRate').textContent = Math.round(summary.savingsRate || 0) + '%';
+      
+      // Update colors based on values
+      const netElement = document.getElementById('netAmount');
+      if (summary.netAmount > 0) {
+        netElement.className = 'card-value positive';
+      } else if (summary.netAmount < 0) {
+        netElement.className = 'card-value negative';
+      } else {
+        netElement.className = 'card-value neutral';
+      }
+    }
+
+    // Update budgets list
+    function updateBudgetsList() {
+      const budgets = budgetWiseData.budgets || [];
+      const budgetsList = document.getElementById('budgetsList');
+      
+      if (budgets.length === 0) {
+        budgetsList.innerHTML = `
+          <div class="empty-state">
+            <i class="fas fa-bullseye"></i>
+            <h3>No budgets set</h3>
+            <p>Create your first budget to start tracking your spending limits.</p>
+            <button class="btn" onclick="showCreateBudget()" style="margin-top: 15px;">
+              <i class="fas fa-plus"></i> Create Budget
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      let html = '';
+      budgets.forEach(function(budget) {
+        const spent = parseFloat(budget.spent_amount) || 0;
+        const budgeted = parseFloat(budget.budgeted_amount) || 0;
+        const remaining = budgeted - spent;
+        const percentage = budgeted > 0 ? Math.round((spent / budgeted) * 100) : 0;
+        
+        let progressClass = '';
+        if (percentage >= 90) progressClass = 'danger';
+        else if (percentage >= 70) progressClass = 'warning';
+        
+        html += `
+          <div class="budget-item">
+            <div class="budget-icon">
+              <i class="fas fa-chart-pie"></i>
+            </div>
+            <div class="budget-info">
+              <div class="budget-category">${escapeHtml(budget.category)}</div>
+              <div class="budget-amounts">
+                ${formatCurrency(spent)} of ${formatCurrency(budgeted)} • ${formatCurrency(remaining)} remaining
+              </div>
+              <div class="budget-progress">
+                <div class="progress-bar">
+                  <div class="progress-fill ${progressClass}" style="width: ${Math.min(percentage, 100)}%"></div>
+                </div>
+                <div class="progress-text">${percentage}% used</div>
+              </div>
+            </div>
+          </div>
+        `;
+      });
+      
+      budgetsList.innerHTML = html;
+    }
+
+    // Update transactions list
+    function updateTransactionsList() {
+      const transactions = budgetWiseData.recentTransactions || [];
+      const transactionsList = document.getElementById('transactionsList');
+      
+      if (transactions.length === 0) {
+        transactionsList.innerHTML = `
+          <div class="empty-state">
+            <i class="fas fa-receipt"></i>
+            <h3>No transactions yet</h3>
+            <p>Start tracking your finances by adding your first transaction.</p>
+            <button class="btn" onclick="showAddTransaction()" style="margin-top: 15px;">
+              <i class="fas fa-plus"></i> Add Transaction
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      let html = '';
+      transactions.forEach(function(transaction) {
+        const amount = parseFloat(transaction.amount) || 0;
+        const type = transaction.type || 'expense';
+        const date = new Date(transaction.date).toLocaleDateString();
+        
+        html += `
+          <div class="transaction-item">
+            <div class="transaction-icon ${type}">
+              <i class="fas fa-${type === 'income' ? 'arrow-up' : 'arrow-down'}"></i>
+            </div>
+            <div class="transaction-info">
+              <div class="transaction-description">${escapeHtml(transaction.description)}</div>
+              <div class="transaction-details">
+                ${escapeHtml(transaction.category)} • ${date} • ${escapeHtml(transaction.account)}
+              </div>
+            </div>
+            <div class="transaction-amount ${type}">
+              ${type === 'income' ? '+' : '-'}${formatCurrency(Math.abs(amount))}
+            </div>
+          </div>
+        `;
+      });
+      
+      transactionsList.innerHTML = html;
+    }
+
+    // Update monthly stats
+    function updateMonthlyStats() {
+      const summary = budgetWiseData.summary || {};
+      const transactions = budgetWiseData.recentTransactions || [];
+      
+      document.getElementById('monthlyTransactions').textContent = summary.transactionCount || 0;
+      document.getElementById('topCategory').textContent = summary.topExpenseCategory || '-';
+      
+      const avgAmount = transactions.length > 0 ? 
+        (summary.totalExpenses / transactions.length) : 0;
+      document.getElementById('avgTransaction').textContent = formatCurrency(avgAmount);
+    }
+
+    // Update category dropdowns
+    function updateCategoryDropdowns() {
+      const categories = budgetWiseData.categories || [];
+      
+      // Update transaction category dropdown
+      const transactionCategorySelect = document.getElementById('transactionCategory');
+      transactionCategorySelect.innerHTML = '<option value="">Select category...</option>';
+      
+      categories.forEach(function(category) {
+        const option = document.createElement('option');
+        option.value = category.name;
+        option.textContent = category.name;
+        transactionCategorySelect.appendChild(option);
+      });
+      
+      // Update budget category dropdown (expenses only)
+      const budgetCategorySelect = document.getElementById('budgetCategory');
+      budgetCategorySelect.innerHTML = '<option value="">Select category...</option>';
+      
+      categories.filter(cat => cat.type === 'expense').forEach(function(category) {
+        const option = document.createElement('option');
+        option.value = category.name;
+        option.textContent = category.name;
+        budgetCategorySelect.appendChild(option);
+      });
+    }
+
+    // Show add transaction modal
+    function showAddTransaction() {
+      showModal('addTransactionModal');
+    }
+
+    // Show create budget modal
+    function showCreateBudget() {
+      showModal('createBudgetModal');
+    }
+
+    // Show dashboard
+    function showDashboard() {
+      google.script.run.showDashboard();
+    }
+
+    // Add transaction form submission
+    document.getElementById('addTransactionForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      const transaction = {
+        date: document.getElementById('transactionDate').value,
+        description: document.getElementById('transactionDescription').value,
+        amount: document.getElementById('transactionAmount').value,
+        category: document.getElementById('transactionCategory').value,
+        type: document.getElementById('transactionType').value,
+        account: document.getElementById('transactionAccount').value,
+        notes: document.getElementById('transactionNotes').value
+      };
+
+      showLoading('Adding transaction...');
+      
+      google.script.run
+        .withSuccessHandler(function(result) {
+          hideLoading();
+          if (result.success) {
+            closeModal('addTransactionModal');
+            document.getElementById('addTransactionForm').reset();
+            document.getElementById('transactionDate').valueAsDate = new Date();
+            loadBudgetWiseData(); // Refresh data
+            showNotification('Transaction added successfully!', 'success');
+          } else {
+            showNotification('Error: ' + result.error, 'error');
+          }
+        })
+        .withFailureHandler(function(error) {
+          hideLoading();
+          showNotification('Error adding transaction: ' + error, 'error');
+        })
+        .addTransaction(transaction);
+    });
+
+    // Create budget form submission
+    document.getElementById('createBudgetForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      const budget = {
+        category: document.getElementById('budgetCategory').value,
+        amount: document.getElementById('budgetAmount').value,
+        period: document.getElementById('budgetPeriod').value
+      };
+
+      showLoading('Creating budget...');
+      
+      google.script.run
+        .withSuccessHandler(function(result) {
+          hideLoading();
+          if (result.success) {
+            closeModal('createBudgetModal');
+            document.getElementById('createBudgetForm').reset();
+            loadBudgetWiseData(); // Refresh data
+            showNotification('Budget created successfully!', 'success');
+          } else {
+            showNotification('Error: ' + result.error, 'error');
+          }
+        })
+        .withFailureHandler(function(error) {
+          hideLoading();
+          showNotification('Error creating budget: ' + error, 'error');
+        })
+        .createBudget(budget);
+    });
+
+    // Refresh functions
+    function refreshBudgets() {
+      loadBudgetWiseData();
+    }
+
+    function refreshTransactions() {
+      loadBudgetWiseData();
+    }
+
+    // Import transactions
+    function importTransactions() {
+      const input = document.createElement('input');
+      input.type = 'file';
+      input.accept = '.csv';
+      input.onchange = function(e) {
+        const file = e.target.files[0];
+        if (file) {
+          const reader = new FileReader();
+          reader.onload = function(e) {
+            const csvData = e.target.result;
+            // Show import configuration modal or process directly
+            processCSVImport(csvData);
+          };
+          reader.readAsText(file);
+        }
+      };
+      input.click();
+    }
+
+    function processCSVImport(csvData) {
+      // Simple CSV import - in production, you'd want a configuration modal
+      const mapping = {
+        dateColumn: 0,
+        descriptionColumn: 1,
+        amountColumn: 2,
+        categoryColumn: 3,
+        typeColumn: 4
+      };
+
+      showLoading('Importing transactions...');
+      
+      google.script.run
+        .withSuccessHandler(function(result) {
+          hideLoading();
+          if (result.success) {
+            loadBudgetWiseData();
+            showNotification(result.message, 'success');
+          } else {
+            showNotification('Import error: ' + result.error, 'error');
+          }
+        })
+        .withFailureHandler(function(error) {
+          hideLoading();
+          showNotification('Import failed: ' + error, 'error');
+        })
+        .importTransactions(csvData, mapping);
+    }
+
+    // Modal functions
+    function showModal(modalId) {
+      document.getElementById(modalId).style.display = 'block';
+    }
+
+    function closeModal(modalId) {
+      document.getElementById(modalId).style.display = 'none';
+    }
+
+    // Utility functions
+    function formatCurrency(amount) {
+      return new Intl.NumberFormat('en-US', {
+        style: 'currency',
+        currency: 'USD'
+      }).format(amount);
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    function showLoading(message) {
+      console.log(message); // Simple implementation
+    }
+
+    function hideLoading() {
+      // Hide loading indicator
+    }
+
+    function showNotification(message, type) {
+      alert(message); // Simple implementation - could be enhanced
+    }
+
+    function showError(message) {
+      console.error(message);
+      alert('Error: ' + message);
+    }
+
+    // Close modal when clicking outside
+    window.onclick = function(event) {
+      const modals = document.querySelectorAll('.modal');
+      modals.forEach(function(modal) {
+        if (event.target === modal) {
+          modal.style.display = 'none';
+        }
+      });
+    };
+  </script>
+</body>
+</html>
