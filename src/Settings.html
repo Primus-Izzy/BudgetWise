@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <title>BudgetWise Settings</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      color: #333;
+      background: #f8f9fa;
+      line-height: 1.5;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #4CAF50 0%, #2E7D32 100%);
+      color: white;
+      padding: 20px;
+      text-align: center;
+      border-radius: 0 0 12px 12px;
+      margin-bottom: 20px;
+    }
+
+    .header h1 { font-size: 20px; font-weight: 700; }
+
+    .container { padding: 0 20px 20px; }
+
+    .section {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+      margin-bottom: 20px;
+      overflow: hidden;
+    }
+
+    .section-header {
+      background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+      padding: 15px 20px;
+      border-bottom: 1px solid #dee2e6;
+      font-weight: 600;
+      font-size: 15px;
+    }
+
+    .section-content { padding: 20px; }
+
+    .form-group { margin-bottom: 16px; }
+    .form-group:last-child { margin-bottom: 0; }
+
+    .form-label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 600;
+      color: #333;
+      font-size: 14px;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 10px 14px;
+      border: 2px solid #e1e5e9;
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: inherit;
+      background: #fafafa;
+      transition: all 0.2s ease;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: #4CAF50;
+      box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.1);
+      background: white;
+    }
+
+    .btn {
+      background: #4CAF50;
+      color: white;
+      border: none;
+      padding: 12px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: inherit;
+      width: 100%;
+    }
+
+    .btn:hover { background: #45a049; }
+    .btn:disabled { background: #c8e6c9; cursor: not-allowed; }
+
+    .alert {
+      padding: 12px 15px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      font-size: 14px;
+    }
+
+    .alert-success { background: #E8F5E8; border: 1px solid #C8E6C9; color: #2E7D32; }
+    .alert-error { background: #FFEBEE; border: 1px solid #FFCDD2; color: #C62828; }
+
+    .help-text { font-size: 12px; color: #666; margin-top: 5px; }
+
+    .loading { text-align: center; padding: 30px; color: #666; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>BudgetWise Settings</h1>
+  </div>
+
+  <div class="container">
+    <div id="alertContainer"></div>
+    <div class="loading" id="loading">Loading settings...</div>
+
+    <div id="settingsForm" style="display: none;">
+      <div class="section">
+        <div class="section-header">Preferences</div>
+        <div class="section-content">
+          <div class="form-group">
+            <label class="form-label" for="currency">Currency</label>
+            <select class="form-control" id="currency">
+              <option value="NGN">NGN — Nigerian Naira</option>
+            </select>
+            <div class="help-text" id="currencyHelp">
+              Cross-currency rates come from GOOGLEFINANCE inside the sheet and lag the market by about 10-20 minutes.
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="dateFormat">Date Format</label>
+            <select class="form-control" id="dateFormat">
+              <option value="MM/DD/YYYY">MM/DD/YYYY</option>
+              <option value="DD/MM/YYYY">DD/MM/YYYY</option>
+              <option value="YYYY-MM-DD">YYYY-MM-DD</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="defaultAccount">Default Account</label>
+            <input type="text" class="form-control" id="defaultAccount" placeholder="Primary">
+            <div class="help-text">Pre-filled account name for new transactions.</div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="budgetPeriod">Default Budget Period</label>
+            <select class="form-control" id="budgetPeriod">
+              <option value="monthly">Monthly</option>
+              <option value="weekly">Weekly</option>
+              <option value="yearly">Yearly</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn" id="saveBtn" onclick="save()">Save Settings</button>
+    </div>
+  </div>
+
+  <script>
+    function escapeHtml(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function(c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+
+    document.addEventListener('DOMContentLoaded', loadSettings);
+
+    function showAlert(message, type) {
+      var container = document.getElementById('alertContainer');
+      container.innerHTML = '<div class="alert alert-' + type + '">' + escapeHtml(message) + '</div>';
+      setTimeout(function() { container.innerHTML = ''; }, 5000);
+    }
+
+    function loadCurrencies(selectedCode) {
+      google.script.run
+        .withSuccessHandler(function(state) {
+          if (!state || !state.success) return;
+          var picker = document.getElementById('currency');
+          picker.innerHTML = '';
+          state.currencies.forEach(function(c) {
+            var option = document.createElement('option');
+            option.value = c.code;
+            option.textContent = c.code + ' — ' + c.name + (c.type === 'crypto' ? ' (crypto)' : '');
+            picker.appendChild(option);
+          });
+          picker.value = selectedCode || state.selected.code;
+          document.getElementById('currencyHelp').textContent = state.rateNote;
+        })
+        .withFailureHandler(function(error) {
+          showAlert('Could not load the currency list: ' + error.message, 'error');
+        })
+        .getCurrencyState();
+    }
+
+    function loadSettings() {
+      google.script.run
+        .withSuccessHandler(function(settings) {
+          document.getElementById('loading').style.display = 'none';
+          document.getElementById('settingsForm').style.display = 'block';
+
+          loadCurrencies(settings.currency);
+          document.getElementById('dateFormat').value = settings.dateFormat || 'MM/DD/YYYY';
+          document.getElementById('defaultAccount').value = settings.defaultAccount || 'Primary';
+          document.getElementById('budgetPeriod').value = settings.budgetPeriod || 'monthly';
+        })
+        .withFailureHandler(function(error) {
+          document.getElementById('loading').style.display = 'none';
+          showAlert('Error loading settings: ' + error.message, 'error');
+        })
+        .getSettings();
+    }
+
+    function save() {
+      var settings = {
+        currency: document.getElementById('currency').value,
+        dateFormat: document.getElementById('dateFormat').value,
+        defaultAccount: document.getElementById('defaultAccount').value.trim() || 'Primary',
+        budgetPeriod: document.getElementById('budgetPeriod').value
+      };
+
+      var btn = document.getElementById('saveBtn');
+      btn.disabled = true;
+
+      google.script.run
+        .withSuccessHandler(function() {
+          btn.disabled = false;
+          showAlert('Settings saved.', 'success');
+        })
+        .withFailureHandler(function(error) {
+          btn.disabled = false;
+          showAlert('Error saving settings: ' + error.message, 'error');
+        })
+        .saveSettings(settings);
+    }
+  </script>
+</body>
+</html>

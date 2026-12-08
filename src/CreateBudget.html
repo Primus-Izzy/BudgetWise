@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <title>Create Budget</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      color: #333;
+      background: #f8f9fa;
+      line-height: 1.5;
+      padding: 20px;
+    }
+
+    .form-group { margin-bottom: 16px; }
+
+    .form-row { display: flex; gap: 15px; }
+    .form-row .form-group { flex: 1; }
+
+    .form-label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 600;
+      color: #333;
+      font-size: 14px;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 10px 14px;
+      border: 2px solid #e1e5e9;
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: inherit;
+      background: #fafafa;
+      transition: all 0.2s ease;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: #4CAF50;
+      box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.1);
+      background: white;
+    }
+
+    .btn {
+      background: #4CAF50;
+      color: white;
+      border: none;
+      padding: 12px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: inherit;
+    }
+
+    .btn:hover { background: #45a049; }
+    .btn:disabled { background: #c8e6c9; cursor: not-allowed; }
+
+    .btn-outline {
+      background: transparent;
+      color: #4CAF50;
+      border: 2px solid #4CAF50;
+    }
+
+    .btn-outline:hover { background: #4CAF50; color: white; }
+
+    .actions {
+      display: flex;
+      gap: 15px;
+      justify-content: flex-end;
+      margin-top: 20px;
+    }
+
+    .alert {
+      padding: 12px 15px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      font-size: 14px;
+    }
+
+    .alert-info { background: #E3F2FD; border: 1px solid #BBDEFB; color: #1565C0; }
+    .alert-success { background: #E8F5E8; border: 1px solid #C8E6C9; color: #2E7D32; }
+    .alert-error { background: #FFEBEE; border: 1px solid #FFCDD2; color: #C62828; }
+  </style>
+</head>
+<body>
+  <div id="alertContainer">
+    <div class="alert alert-info">Set spending limits for your expense categories to stay on track.</div>
+  </div>
+
+  <form id="createBudgetForm">
+    <div class="form-group">
+      <label class="form-label" for="budgetCategory">Category</label>
+      <select class="form-control" id="budgetCategory" required>
+        <option value="">Loading categories...</option>
+      </select>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label" for="budgetAmount">Budget Amount (document currency)</label>
+        <input type="number" class="form-control" id="budgetAmount" placeholder="500.00" step="0.01" min="0" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="budgetPeriod">Period</label>
+        <select class="form-control" id="budgetPeriod">
+          <option value="monthly">Monthly</option>
+          <option value="weekly">Weekly</option>
+          <option value="yearly">Yearly</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="btn btn-outline" onclick="google.script.host.close()">Cancel</button>
+      <button type="submit" class="btn" id="submitBtn">Create Budget</button>
+    </div>
+  </form>
+
+  <script>
+    function escapeHtml(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function(c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+
+    document.addEventListener('DOMContentLoaded', loadCategories);
+
+    function showAlert(message, type) {
+      var container = document.getElementById('alertContainer');
+      container.innerHTML = '<div class="alert alert-' + type + '">' + escapeHtml(message) + '</div>';
+    }
+
+    function loadCategories() {
+      google.script.run
+        .withSuccessHandler(function(categories) {
+          var select = document.getElementById('budgetCategory');
+          select.innerHTML = '<option value="">Select category...</option>';
+          (categories || []).filter(function(cat) { return cat.type === 'expense'; }).forEach(function(category) {
+            var option = document.createElement('option');
+            option.value = category.name;
+            option.textContent = category.name;
+            select.appendChild(option);
+          });
+        })
+        .withFailureHandler(function(error) {
+          showAlert('Could not load categories: ' + error.message, 'error');
+        })
+        .getCategories();
+    }
+
+    document.getElementById('createBudgetForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      var budget = {
+        category: document.getElementById('budgetCategory').value,
+        amount: document.getElementById('budgetAmount').value,
+        period: document.getElementById('budgetPeriod').value
+      };
+
+      var btn = document.getElementById('submitBtn');
+      btn.disabled = true;
+
+      google.script.run
+        .withSuccessHandler(function(result) {
+          btn.disabled = false;
+          if (result.success) {
+            showAlert('Budget created.', 'success');
+            document.getElementById('createBudgetForm').reset();
+          } else {
+            showAlert('Error: ' + result.error, 'error');
+          }
+        })
+        .withFailureHandler(function(error) {
+          btn.disabled = false;
+          showAlert('Error creating budget: ' + error.message, 'error');
+        })
+        .createBudget(budget);
+    });
+  </script>
+</body>
+</html>

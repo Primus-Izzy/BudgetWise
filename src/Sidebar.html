@@ -574,17 +574,17 @@
     <!-- Financial Summary -->
     <div class="summary-cards">
       <div class="summary-card">
-        <div class="card-value positive" id="totalIncome">$0</div>
+        <div class="card-value positive" id="totalIncome">—</div>
         <div class="card-label">Income</div>
         <div class="card-subtitle">This month</div>
       </div>
       <div class="summary-card expense">
-        <div class="card-value negative" id="totalExpenses">$0</div>
+        <div class="card-value negative" id="totalExpenses">—</div>
         <div class="card-label">Expenses</div>
         <div class="card-subtitle">This month</div>
       </div>
       <div class="summary-card net">
-        <div class="card-value neutral" id="netAmount">$0</div>
+        <div class="card-value neutral" id="netAmount">—</div>
         <div class="card-label">Net Amount</div>
         <div class="card-subtitle">Income - Expenses</div>
       </div>
@@ -621,6 +621,79 @@
       </div>
     </div>
 
+    <!-- Recurring Transactions -->
+    <div class="section">
+      <div class="section-header">
+        <div class="section-title">
+          <i class="fas fa-repeat"></i>
+          Recurring
+        </div>
+        <button class="btn btn-outline" onclick="showAddRecurring()" style="padding: 6px 12px; font-size: 12px;" aria-label="Add recurring transaction" title="Add recurring transaction">
+          <i class="fas fa-plus"></i>
+        </button>
+      </div>
+      <div class="section-content">
+        <div id="recurringList" class="budget-list">
+          <div class="loading">
+            <div class="spinner"></div>
+            <div>Loading recurring transactions...</div>
+          </div>
+        </div>
+        <button class="btn" id="generateRecurringBtn" onclick="generateRecurring()" style="margin-top: 10px;">
+          <i class="fas fa-play"></i> Generate what is due
+        </button>
+        <div id="recurringResult" style="font-size: 12px; color: #666; margin-top: 8px;"></div>
+      </div>
+    </div>
+
+    <!-- Savings Goals -->
+    <div class="section">
+      <div class="section-header">
+        <div class="section-title">
+          <i class="fas fa-piggy-bank"></i>
+          Savings Goals
+        </div>
+        <button class="btn btn-outline" onclick="showAddGoal()" style="padding: 6px 12px; font-size: 12px;" aria-label="Add savings goal" title="Add savings goal">
+          <i class="fas fa-plus"></i>
+        </button>
+      </div>
+      <div class="section-content">
+        <div id="goalsList" class="budget-list">
+          <div class="loading">
+            <div class="spinner"></div>
+            <div>Loading savings goals...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Currency -->
+    <div class="section">
+      <div class="section-header">
+        <div class="section-title">
+          <i class="fas fa-globe"></i>
+          Currency
+        </div>
+      </div>
+      <div class="section-content">
+        <div class="form-group">
+          <label class="form-label" for="currencySelect">Display currency</label>
+          <select class="form-control form-select" id="currencySelect">
+            <option value="NGN">NGN — Nigerian Naira</option>
+          </select>
+        </div>
+        <button class="btn" onclick="saveCurrency()">
+          <i class="fas fa-check"></i> Apply currency
+        </button>
+        <p id="currencyNote" style="font-size: 12px; color: #666; margin-top: 8px;">
+          Cross-currency rates come from GOOGLEFINANCE inside the sheet and lag the market by about 10-20 minutes.
+        </p>
+        <p style="font-size: 12px; color: #666;">
+          Changing this re-formats existing figures. It does not convert them.
+        </p>
+      </div>
+    </div>
+
     <!-- Budget Overview -->
     <div class="section">
       <div class="section-header">
@@ -628,7 +701,7 @@
           <i class="fas fa-bullseye"></i>
           Budget Overview
         </div>
-        <button class="btn btn-outline" onclick="refreshBudgets()" style="padding: 6px 12px; font-size: 12px;">
+        <button class="btn btn-outline" onclick="refreshBudgets()" style="padding: 6px 12px; font-size: 12px;" aria-label="Refresh budgets" title="Refresh budgets">
           <i class="fas fa-sync-alt"></i>
         </button>
       </div>
@@ -649,7 +722,7 @@
           <i class="fas fa-history"></i>
           Recent Transactions
         </div>
-        <button class="btn btn-outline" onclick="refreshTransactions()" style="padding: 6px 12px; font-size: 12px;">
+        <button class="btn btn-outline" onclick="refreshTransactions()" style="padding: 6px 12px; font-size: 12px;" aria-label="Refresh transactions" title="Refresh transactions">
           <i class="fas fa-sync-alt"></i>
         </button>
       </div>
@@ -682,7 +755,7 @@
             <div class="stat-label">Top Category</div>
           </div>
           <div class="stat-item">
-            <div class="stat-value" id="avgTransaction">$0</div>
+            <div class="stat-value" id="avgTransaction">—</div>
             <div class="stat-label">Avg Amount</div>
           </div>
         </div>
@@ -701,11 +774,11 @@
       <form id="addTransactionForm">
         <div class="form-row">
           <div class="form-group">
-            <label class="form-label">Date</label>
+            <label class="form-label" for="transactionDate">Date</label>
             <input type="date" class="form-control" id="transactionDate" required>
           </div>
           <div class="form-group">
-            <label class="form-label">Type</label>
+            <label class="form-label" for="transactionType">Type</label>
             <select class="form-control form-select" id="transactionType" required>
               <option value="expense">Expense</option>
               <option value="income">Income</option>
@@ -714,17 +787,17 @@
         </div>
 
         <div class="form-group">
-          <label class="form-label">Description</label>
+          <label class="form-label" for="transactionDescription">Description</label>
           <input type="text" class="form-control" id="transactionDescription" placeholder="Coffee, Salary, etc." required>
         </div>
 
         <div class="form-row">
           <div class="form-group">
-            <label class="form-label">Amount ($)</label>
+            <label class="form-label" for="transactionAmount">Amount (<span class="currency-code">NGN</span>)</label>
             <input type="number" class="form-control" id="transactionAmount" placeholder="0.00" step="0.01" required>
           </div>
           <div class="form-group">
-            <label class="form-label">Category</label>
+            <label class="form-label" for="transactionCategory">Category</label>
             <select class="form-control form-select" id="transactionCategory" required>
               <option value="">Select category...</option>
             </select>
@@ -732,12 +805,12 @@
         </div>
 
         <div class="form-group">
-          <label class="form-label">Account</label>
+          <label class="form-label" for="transactionAccount">Account</label>
           <input type="text" class="form-control" id="transactionAccount" placeholder="Primary, Credit Card, etc." value="Primary">
         </div>
 
         <div class="form-group">
-          <label class="form-label">Notes (Optional)</label>
+          <label class="form-label" for="transactionNotes">Notes (Optional)</label>
           <textarea class="form-control" id="transactionNotes" rows="2" placeholder="Additional details..."></textarea>
         </div>
 
@@ -766,7 +839,7 @@
         </div>
 
         <div class="form-group">
-          <label class="form-label">Category</label>
+          <label class="form-label" for="budgetCategory">Category</label>
           <select class="form-control form-select" id="budgetCategory" required>
             <option value="">Select category...</option>
           </select>
@@ -774,11 +847,11 @@
 
         <div class="form-row">
           <div class="form-group">
-            <label class="form-label">Budget Amount ($)</label>
+            <label class="form-label" for="budgetAmount">Budget Amount (<span class="currency-code">NGN</span>)</label>
             <input type="number" class="form-control" id="budgetAmount" placeholder="500.00" step="0.01" required>
           </div>
           <div class="form-group">
-            <label class="form-label">Period</label>
+            <label class="form-label" for="budgetPeriod">Period</label>
             <select class="form-control form-select" id="budgetPeriod">
               <option value="monthly">Monthly</option>
               <option value="weekly">Weekly</option>
@@ -797,19 +870,190 @@
     </div>
   </div>
 
+  <!-- Add Recurring Transaction Modal -->
+  <div id="addRecurringModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3><i class="fas fa-repeat"></i> Recurring transaction</h3>
+        <button class="close" onclick="closeModal('addRecurringModal')">&times;</button>
+      </div>
+
+      <form id="addRecurringForm">
+        <div class="alert alert-info">
+          <i class="fas fa-info-circle"></i>
+          This saves a definition. Transactions appear only when an occurrence falls due and you generate it.
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="recurringDescription">Description</label>
+          <input type="text" class="form-control" id="recurringDescription" placeholder="Rent, Salary, Subscription" required>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="recurringAmount">Amount (<span class="currency-code">NGN</span>)</label>
+            <input type="number" class="form-control" id="recurringAmount" placeholder="0.00" step="0.01" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="recurringType">Type</label>
+            <select class="form-control form-select" id="recurringType">
+              <option value="expense">Expense</option>
+              <option value="income">Income</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="recurringCategory">Category</label>
+            <select class="form-control form-select" id="recurringCategory" required>
+              <option value="">Select category...</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="recurringFrequency">Frequency</label>
+            <select class="form-control form-select" id="recurringFrequency">
+              <option value="monthly">Monthly</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="recurringNextDate">Next date</label>
+            <input type="date" class="form-control" id="recurringNextDate" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="recurringAccount">Account</label>
+            <input type="text" class="form-control" id="recurringAccount" value="Primary">
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 15px; justify-content: flex-end; margin-top: 25px;">
+          <button type="button" class="btn btn-outline" onclick="closeModal('addRecurringModal')">Cancel</button>
+          <button type="submit" class="btn"><i class="fas fa-save"></i> Save definition</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Savings Goal Modal -->
+  <div id="addGoalModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3><i class="fas fa-piggy-bank"></i> Savings goal</h3>
+        <button class="close" onclick="closeModal('addGoalModal')">&times;</button>
+      </div>
+
+      <form id="addGoalForm">
+        <div class="alert alert-info">
+          <i class="fas fa-info-circle"></i>
+          Progress is measured from real transactions in the linked category from the start date onward.
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="goalName">Goal</label>
+          <input type="text" class="form-control" id="goalName" placeholder="Emergency fund" required>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="goalAmount">Target amount (<span class="currency-code">NGN</span>)</label>
+            <input type="number" class="form-control" id="goalAmount" placeholder="0.00" step="0.01" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="goalTargetDate">Target date</label>
+            <input type="date" class="form-control" id="goalTargetDate" required>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="goalCategory">Linked category</label>
+            <select class="form-control form-select" id="goalCategory" required>
+              <option value="">Select category...</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="goalStartDate">Count from</label>
+            <input type="date" class="form-control" id="goalStartDate" required>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 15px; justify-content: flex-end; margin-top: 25px;">
+          <button type="button" class="btn btn-outline" onclick="closeModal('addGoalModal')">Cancel</button>
+          <button type="submit" class="btn"><i class="fas fa-save"></i> Save goal</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <script>
     let budgetWiseData = {};
+
+    // Mirrors formatMoney() in Currency.gs so the sidebar and the sheet agree.
+    let currency = { code: 'NGN', name: 'Nigerian Naira', symbol: '₦', decimals: 2 };
 
     // Initialize the interface
     document.addEventListener('DOMContentLoaded', function() {
       // Set today's date as default
-      document.getElementById('transactionDate').valueAsDate = new Date();
-      
+      const today = new Date();
+      document.getElementById('transactionDate').valueAsDate = today;
+      document.getElementById('recurringNextDate').valueAsDate = today;
+      document.getElementById('goalStartDate').valueAsDate = today;
+
+      loadCurrencyOptions();
       loadBudgetWiseData();
-      
+
       // Auto-refresh every 30 seconds
       setInterval(loadBudgetWiseData, 30000);
     });
+
+    function applyCurrency(c) {
+      if (!c || !c.code) return;
+      currency = c;
+      document.querySelectorAll('.currency-code').forEach(function(el) { el.textContent = c.code; });
+      const picker = document.getElementById('currencySelect');
+      if (picker && picker.value !== c.code) picker.value = c.code;
+    }
+
+    function loadCurrencyOptions() {
+      google.script.run
+        .withSuccessHandler(function(state) {
+          if (!state || !state.success) return;
+          const picker = document.getElementById('currencySelect');
+          picker.innerHTML = '';
+          state.currencies.forEach(function(c) {
+            const option = document.createElement('option');
+            option.value = c.code;
+            option.textContent = c.code + ' — ' + c.name + (c.type === 'crypto' ? ' (crypto)' : '');
+            picker.appendChild(option);
+          });
+          applyCurrency(state.selected);
+          document.getElementById('currencyNote').textContent = state.rateNote;
+        })
+        .withFailureHandler(function(error) { console.error(error); })
+        .getCurrencyState();
+    }
+
+    function saveCurrency() {
+      const code = document.getElementById('currencySelect').value;
+
+      google.script.run
+        .withSuccessHandler(function(result) {
+          if (!result || !result.success) {
+            showNotification('Could not set the currency: ' + ((result && result.error) || 'unknown error'), 'error');
+            return;
+          }
+          applyCurrency(result.currency);
+          showNotification(result.message, 'success');
+          loadBudgetWiseData();
+        })
+        .withFailureHandler(function(error) {
+          showNotification('Could not set the currency: ' + error, 'error');
+        })
+        .setDocumentCurrency(code);
+    }
 
     // Load all BudgetWise data
     function loadBudgetWiseData() {
@@ -827,11 +1071,183 @@
 
     // Update interface with loaded data
     function updateInterface() {
+      if (budgetWiseData.currency) applyCurrency(budgetWiseData.currency);
       updateSummaryCards();
       updateBudgetsList();
       updateTransactionsList();
       updateMonthlyStats();
       updateCategoryDropdowns();
+      updateFrequencyDropdown();
+      updateRecurringList();
+      updateGoalsList();
+    }
+
+    // Recurring transactions
+    function updateFrequencyDropdown() {
+      const frequencies = budgetWiseData.frequencies || [];
+      if (!frequencies.length) return;
+
+      const select = document.getElementById('recurringFrequency');
+      const chosen = select.value;
+      select.innerHTML = '';
+      frequencies.forEach(function(frequency) {
+        const option = document.createElement('option');
+        option.value = frequency.id;
+        option.textContent = frequency.label;
+        select.appendChild(option);
+      });
+      select.value = chosen || 'monthly';
+    }
+
+    function updateRecurringList() {
+      const recurring = budgetWiseData.recurring || [];
+      const container = document.getElementById('recurringList');
+      const button = document.getElementById('generateRecurringBtn');
+
+      if (recurring.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <i class="fas fa-repeat"></i>
+            <h3>No recurring transactions</h3>
+            <p>Define rent, salary or a subscription once and generate each occurrence when it falls due.</p>
+          </div>
+        `;
+        button.disabled = true;
+        return;
+      }
+
+      const due = budgetWiseData.recurringDue || 0;
+      button.disabled = due === 0;
+      button.innerHTML = due === 0
+        ? '<i class="fas fa-check"></i> Nothing due'
+        : '<i class="fas fa-play"></i> Generate ' + due + ' due definition' + (due === 1 ? '' : 's');
+
+      let html = '';
+      recurring.forEach(function(item) {
+        const amount = parseFloat(item.amount) || 0;
+        html += `
+          <div class="budget-item">
+            <div class="budget-icon">
+              <i class="fas fa-${item.type === 'income' ? 'arrow-up' : 'arrow-down'}"></i>
+            </div>
+            <div class="budget-info">
+              <div class="budget-category">${escapeHtml(item.description)}</div>
+              <div class="budget-amounts">
+                ${escapeHtml(formatCurrency(amount))} • ${escapeHtml(frequencyLabel(item.frequency))} • ${escapeHtml(item.category)}
+              </div>
+              <div class="progress-text">
+                ${item.active ? '' : 'Paused • '}Next ${escapeHtml(shortDate(item.nextDate))}${item.due && item.active ? ' • due now' : ''}
+              </div>
+            </div>
+          </div>
+        `;
+      });
+
+      container.innerHTML = html;
+    }
+
+    function frequencyLabel(id) {
+      const frequencies = budgetWiseData.frequencies || [];
+      for (let i = 0; i < frequencies.length; i++) {
+        if (frequencies[i].id === id) return frequencies[i].label;
+      }
+      return id;
+    }
+
+    function shortDate(value) {
+      if (!value) return 'not set';
+      const date = new Date(value);
+      if (isNaN(date.getTime())) return String(value);
+      return date.getFullYear() + '-' +
+        ('0' + (date.getMonth() + 1)).slice(-2) + '-' +
+        ('0' + date.getDate()).slice(-2);
+    }
+
+    function showAddRecurring() {
+      showModal('addRecurringModal');
+    }
+
+    function generateRecurring() {
+      const button = document.getElementById('generateRecurringBtn');
+      button.disabled = true;
+      document.getElementById('recurringResult').textContent = 'Checking what is due...';
+
+      google.script.run
+        .withSuccessHandler(function(result) {
+          if (!result || !result.success) {
+            document.getElementById('recurringResult').textContent =
+              'Could not generate: ' + ((result && result.error) || 'unknown error');
+            button.disabled = false;
+            return;
+          }
+          document.getElementById('recurringResult').textContent = result.message;
+          loadBudgetWiseData();
+        })
+        .withFailureHandler(function(error) {
+          document.getElementById('recurringResult').textContent = 'Could not generate: ' + error;
+          button.disabled = false;
+        })
+        .materializeDueRecurring();
+    }
+
+    // Savings goals
+    function updateGoalsList() {
+      const goals = budgetWiseData.goals || [];
+      const container = document.getElementById('goalsList');
+
+      if (goals.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <i class="fas fa-piggy-bank"></i>
+            <h3>No savings goals</h3>
+            <p>Set a target and a date; progress is counted from your real transactions.</p>
+          </div>
+        `;
+        return;
+      }
+
+      let html = '';
+      goals.forEach(function(goal) {
+        const percent = Math.round(goal.percent || 0);
+        let progressClass = '';
+        if (goal.achieved) progressClass = '';
+        else if (goal.overdue) progressClass = 'danger';
+        else if (percent < 25) progressClass = 'warning';
+
+        const pace = goal.achieved
+          ? 'Target reached'
+          : (goal.requiredPerMonth === null || goal.requiredPerMonth === undefined
+              ? (goal.overdue ? 'Target date has passed' : 'No time left to measure a monthly pace')
+              : escapeHtml(formatCurrency(goal.requiredPerMonth)) + ' a month to finish on time');
+
+        html += `
+          <div class="budget-item">
+            <div class="budget-icon">
+              <i class="fas fa-bullseye"></i>
+            </div>
+            <div class="budget-info">
+              <div class="budget-category">${escapeHtml(goal.name)}</div>
+              <div class="budget-amounts">
+                ${escapeHtml(formatCurrency(goal.saved))} of ${escapeHtml(formatCurrency(goal.targetAmount))} • ${escapeHtml(formatCurrency(goal.remaining))} to go
+              </div>
+              <div class="budget-progress">
+                <div class="progress-bar">
+                  <div class="progress-fill ${progressClass}" style="width: ${Math.min(percent, 100)}%"></div>
+                </div>
+                <div class="progress-text">${percent}% • by ${escapeHtml(shortDate(goal.targetDate))}</div>
+              </div>
+              <div class="progress-text">${pace}</div>
+              <div class="progress-text">${escapeHtml(goal.note)}</div>
+            </div>
+          </div>
+        `;
+      });
+
+      container.innerHTML = html;
+    }
+
+    function showAddGoal() {
+      showModal('addGoalModal');
     }
 
     // Update summary cards
@@ -985,13 +1401,32 @@
       // Update budget category dropdown (expenses only)
       const budgetCategorySelect = document.getElementById('budgetCategory');
       budgetCategorySelect.innerHTML = '<option value="">Select category...</option>';
-      
+
       categories.filter(cat => cat.type === 'expense').forEach(function(category) {
         const option = document.createElement('option');
         option.value = category.name;
         option.textContent = category.name;
         budgetCategorySelect.appendChild(option);
       });
+
+      // Recurring definitions can be income or expense; goals track one category.
+      fillCategorySelect('recurringCategory', categories);
+      fillCategorySelect('goalCategory', categories);
+    }
+
+    function fillCategorySelect(elementId, categories) {
+      const select = document.getElementById(elementId);
+      const chosen = select.value;
+      select.innerHTML = '<option value="">Select category...</option>';
+
+      categories.forEach(function(category) {
+        const option = document.createElement('option');
+        option.value = category.name;
+        option.textContent = category.name;
+        select.appendChild(option);
+      });
+
+      if (chosen) select.value = chosen;
     }
 
     // Show add transaction modal
@@ -1076,6 +1511,69 @@
         .createBudget(budget);
     });
 
+    // Recurring definition form submission
+    document.getElementById('addRecurringForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      const definition = {
+        description: document.getElementById('recurringDescription').value,
+        amount: document.getElementById('recurringAmount').value,
+        type: document.getElementById('recurringType').value,
+        category: document.getElementById('recurringCategory').value,
+        frequency: document.getElementById('recurringFrequency').value,
+        nextDate: document.getElementById('recurringNextDate').value,
+        account: document.getElementById('recurringAccount').value
+      };
+
+      google.script.run
+        .withSuccessHandler(function(result) {
+          if (result.success) {
+            closeModal('addRecurringModal');
+            document.getElementById('addRecurringForm').reset();
+            document.getElementById('recurringNextDate').valueAsDate = new Date();
+            document.getElementById('recurringAccount').value = 'Primary';
+            loadBudgetWiseData();
+            showNotification(result.message, 'success');
+          } else {
+            showNotification('Error: ' + result.error, 'error');
+          }
+        })
+        .withFailureHandler(function(error) {
+          showNotification('Error saving recurring transaction: ' + error, 'error');
+        })
+        .addRecurringTransaction(definition);
+    });
+
+    // Savings goal form submission
+    document.getElementById('addGoalForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      const goal = {
+        name: document.getElementById('goalName').value,
+        targetAmount: document.getElementById('goalAmount').value,
+        targetDate: document.getElementById('goalTargetDate').value,
+        category: document.getElementById('goalCategory').value,
+        startDate: document.getElementById('goalStartDate').value
+      };
+
+      google.script.run
+        .withSuccessHandler(function(result) {
+          if (result.success) {
+            closeModal('addGoalModal');
+            document.getElementById('addGoalForm').reset();
+            document.getElementById('goalStartDate').valueAsDate = new Date();
+            loadBudgetWiseData();
+            showNotification(result.message, 'success');
+          } else {
+            showNotification('Error: ' + result.error, 'error');
+          }
+        })
+        .withFailureHandler(function(error) {
+          showNotification('Error saving goal: ' + error, 'error');
+        })
+        .addSavingsGoal(goal);
+    });
+
     // Refresh functions
     function refreshBudgets() {
       loadBudgetWiseData();
@@ -1144,17 +1642,21 @@
     }
 
     // Utility functions
+
+    // Same rules as formatMoney() in Currency.gs, so a figure reads the same in
+    // the sidebar as it does in the sheet.
     function formatCurrency(amount) {
-      return new Intl.NumberFormat('en-US', {
-        style: 'currency',
-        currency: 'USD'
-      }).format(amount);
+      const value = Number(amount);
+      if (!isFinite(value)) return '—';
+      const parts = value.toFixed(currency.decimals).split('.');
+      parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+      return currency.symbol + parts.join('.');
     }
 
     function escapeHtml(text) {
-      const div = document.createElement('div');
-      div.textContent = text;
-      return div.innerHTML;
+      return String(text == null ? '' : text).replace(/[&<>"']/g, function(c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
     }
 
     function showLoading(message) {
