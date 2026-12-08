@@ -1,0 +1,136 @@
+{
+  "name": "BudgetWise",
+  "tagline": "Budgets, expense tracking and a dashboard inside your own Google Sheet",
+  "shortDescription": "Track income and expenses, set budgets, recurring transactions and savings goals, import bank CSV files, see a monthly dashboard and plan debt payoff, in your own sheet.",
+  "description": "BudgetWise turns a Google Sheets spreadsheet into a simple personal budget. Setup creates Transactions, Budgets, Categories and Monthly Summary sheets with default categories and a few clearly marked example budgets you can change or delete.\n\nAdd income and expenses from a short form in the sidebar, or type them straight into the Transactions sheet. Set a weekly, monthly, quarterly or yearly limit for any expense category: BudgetWise counts the current period's spending from your transactions and shows what is left, the percentage used and whether you are on track, near the limit or over budget.\n\nThe sidebar shows this month's income, expenses, net amount and savings rate, your budgets and recent transactions. The dashboard lets you pick a month to see its totals, a six-month income vs expenses chart, spending by category and the month's transactions. The Monthly Summary sheet keeps one row per month with totals, savings rate and budget variance.\n\nDefine recurring transactions such as rent, salary or a subscription once and generate each occurrence when it falls due; generating twice never duplicates a transaction. Set savings goals with a target amount and date: progress is measured from your real transactions in a category you link, with the monthly pace needed to finish on time.\n\nChoose the currency you work in (naira, dollars, pounds, euros, more than 40 including a few cryptocurrencies) and amounts are shown and formatted accordingly. Changing the currency re-formats your figures; it never converts them.\n\nImport statements downloaded from your bank or card provider as CSV files: match the columns, check how the first rows will be read, and import. BudgetWise understands quoted fields, US and European number and date formats, separate debit and credit columns, and skips transactions you already have. Export transactions, budgets or the monthly summary as CSV at any time.\n\nThe debt payoff calculator compares the snowball and avalanche methods for your debts and an extra monthly payment, with the debt-free date, total interest and the month each debt is paid off.\n\nYour data stays in your spreadsheet. BudgetWise only accesses the spreadsheet you use it in and calls no outside services.",
+  "category": "Accounting & finance",
+  "features": [
+    "Transactions sheet with a quick add form and validation",
+    "Weekly, monthly, quarterly and yearly budgets per category with live spending, remaining amount and status",
+    "Recurring transactions generated when due, never twice",
+    "Savings goals measured from real transactions in a linked category",
+    "Choice of more than 40 currencies with matching number formats (display only, nothing is converted)",
+    "Sidebar overview of this month's income, expenses, net amount and savings rate",
+    "Dashboard with month picker, six-month income vs expenses chart and spending by category",
+    "Monthly Summary sheet updated automatically",
+    "CSV import from banks and card providers with column matching, preview and duplicate detection",
+    "CSV export of transactions, budgets and the monthly summary",
+    "Debt payoff calculator comparing snowball and avalanche",
+    "Settings for currency, date format, default account, default budget period, week start and categories"
+  ],
+  "howToUse": [
+    "Open a spreadsheet and choose Extensions > BudgetWise > Setup BudgetWise.",
+    "Open the sidebar with Extensions > BudgetWise > Open BudgetWise and click + Add transaction to record income or an expense.",
+    "Click New budget to set a spending limit for a category, or edit the example budgets in the Budgets sheet.",
+    "In the sidebar, add a recurring transaction (rent, salary) and click Generate when it is due, or use Tools > Generate due recurring transactions.",
+    "Add a savings goal in the sidebar: pick a target, a date and the category whose transactions count toward it.",
+    "Use Tools > Import Transactions to bring in a CSV statement from your bank: match the columns, check the preview, then import.",
+    "Choose Quick Actions > View Dashboard to see a month's totals and charts.",
+    "Use Tools > Export Data to download your data as CSV and Tools > Debt Calculator to plan paying off debts.",
+    "Choose your currency with Tools > Set currency or in Settings, where you can also change the date format, default account and week start."
+  ],
+  "scopes": [
+    {
+      "scope": "https://www.googleapis.com/auth/script.container.ui",
+      "why": "Shows the BudgetWise menu, sidebar and dialogs inside Google Sheets."
+    },
+    {
+      "scope": "https://www.googleapis.com/auth/spreadsheets.currentonly",
+      "why": "Reads and writes the BudgetWise sheets (transactions, budgets, categories, monthly summary, recurring transactions, savings goals, debts) in the spreadsheet where the add-on is used. No other spreadsheet is accessed."
+    }
+  ],
+  "dataUse": [
+    "BudgetWise reads and writes only the spreadsheet in which you use it: the Transactions, Budgets, Categories, Monthly Summary, Recurring Transactions, Savings Goals and Debts sheets.",
+    "Settings (default account, default budget period, first day of the week, date format) are stored in that spreadsheet's document properties, and so is the chosen currency.",
+    "CSV files you import are read in your browser and sent only to the add-on's own Apps Script code, which writes the transactions into your spreadsheet. Exports are created in your browser.",
+    "No data leaves Google: the add-on calls no external services, loads no third-party scripts, fonts or trackers, and collects no analytics."
+  ],
+  "externalServices": [],
+  "keywords": [
+    "budget",
+    "budgeting",
+    "expense tracker",
+    "personal finance",
+    "money",
+    "spending",
+    "bank statement import",
+    "CSV import",
+    "debt snowball",
+    "debt avalanche",
+    "savings rate",
+    "monthly summary",
+    "recurring transactions",
+    "savings goals",
+    "multi-currency",
+    "naira"
+  ],
+  "screenshot": {
+    "open": "showSidebar",
+    "setup": [
+      {
+        "fn": "initializeBudgetWise",
+        "args": []
+      },
+      {
+        "fn": "addTransaction",
+        "args": [
+          {
+            "date": "2026-12-01",
+            "description": "Salary (example)",
+            "amount": "3200",
+            "type": "income",
+            "category": "Salary"
+          }
+        ]
+      },
+      {
+        "fn": "addTransaction",
+        "args": [
+          {
+            "date": "2026-12-02",
+            "description": "Rent (example)",
+            "amount": "1100",
+            "type": "expense",
+            "category": "Housing"
+          }
+        ]
+      },
+      {
+        "fn": "addTransaction",
+        "args": [
+          {
+            "date": "2026-12-04",
+            "description": "Groceries (example)",
+            "amount": "86.4",
+            "type": "expense",
+            "category": "Food & Dining"
+          }
+        ]
+      },
+      {
+        "fn": "addSavingsGoal",
+        "args": [
+          {
+            "name": "Emergency fund (example)",
+            "targetAmount": "2000",
+            "targetDate": "2027-06-30",
+            "category": "Savings",
+            "startDate": "2026-12-01"
+          }
+        ]
+      },
+      {
+        "fn": "addTransaction",
+        "args": [
+          {
+            "date": "2026-12-05",
+            "description": "Transfer to savings (example)",
+            "amount": "500",
+            "type": "expense",
+            "category": "Savings"
+          }
+        ]
+      }
+    ]
+  }
+}

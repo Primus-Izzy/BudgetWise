@@ -1,0 +1,13 @@
+<script>
+  // Formats an amount like formatMoney() in Currency.gs, so a figure reads the same in a page as
+  // it does in the sheet. `currency` is {code, symbol, decimals}; without one the code is not known
+  // yet and the plain number is shown.
+  function formatMoney(amount, currency) {
+    const value = Number(amount);
+    if (!isFinite(value)) return '-';
+    if (!currency || !currency.code) return value.toFixed(2);
+    const parts = value.toFixed(currency.decimals).split('.');
+    parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return currency.symbol + parts.join('.');
+  }
+</script>

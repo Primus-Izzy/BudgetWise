@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <title>Import Transactions</title>
+  <?!= include('Styles'); ?>
+  <style>
+    body {
+      padding: 4px 4px 56px;
+    }
+
+    .scroll-x {
+      overflow-x: auto;
+      margin-bottom: 12px;
+      border: 1px solid #edf0f2;
+      border-radius: 8px;
+    }
+
+    .scroll-x .table td,
+    .scroll-x .table th {
+      white-space: nowrap;
+      max-width: 200px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .map-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0 12px;
+    }
+
+    .subheading {
+      font-weight: 600;
+      margin: 6px 0 8px;
+    }
+
+    .error-list {
+      margin: 8px 0 0 18px;
+      color: #b71c1c;
+    }
+  </style>
+</head>
+<body>
+  <div class="section" id="chooseSection">
+    <div class="section-header"><div class="section-title">1. Choose a CSV file</div></div>
+    <div class="section-content">
+      <p class="help-text" style="margin: 0 0 10px;">Download your statement from your bank or card provider's website as a CSV file and choose it here. You can check how the rows are read before anything is added to the Transactions sheet.</p>
+      <label class="form-label" for="csvFile">CSV file</label>
+      <input type="file" class="form-control" id="csvFile" accept=".csv,.txt,text/csv,text/plain">
+      <div class="form-group" style="margin-top: 12px;">
+        <label class="form-label" for="csvText">Or paste the CSV text</label>
+        <textarea class="form-control" id="csvText" rows="4" placeholder="Date,Description,Amount&#10;2024-06-15,Grocery store,-42.10"></textarea>
+      </div>
+      <div class="button-row" style="margin-top: 0;">
+        <button class="btn btn-secondary" id="previewButton" onclick="previewPasted()">Preview pasted text</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="section hidden" id="mapSection">
+    <div class="section-header">
+      <div class="section-title">2. Match the columns</div>
+      <span class="muted" id="fileInfo"></span>
+    </div>
+    <div class="section-content">
+      <div class="scroll-x"><table class="table" id="previewTable"></table></div>
+      <label class="checkbox"><input type="checkbox" id="hasHeader" onchange="onHeaderToggle()"> The first row contains column names</label>
+
+      <div class="map-grid">
+        <div class="form-group"><label class="form-label" for="dateColumn">Date (required)</label><select class="form-control map-select" id="dateColumn"></select></div>
+        <div class="form-group"><label class="form-label" for="descriptionColumn">Description</label><select class="form-control map-select" id="descriptionColumn"></select></div>
+        <div class="form-group"><label class="form-label" for="amountColumn">Amount</label><select class="form-control map-select" id="amountColumn"></select></div>
+        <div class="form-group"><label class="form-label" for="debitColumn">Debit / money out</label><select class="form-control map-select" id="debitColumn"></select></div>
+        <div class="form-group"><label class="form-label" for="creditColumn">Credit / money in</label><select class="form-control map-select" id="creditColumn"></select></div>
+        <div class="form-group"><label class="form-label" for="typeColumn">Type (income/expense)</label><select class="form-control map-select" id="typeColumn"></select></div>
+        <div class="form-group"><label class="form-label" for="categoryColumn">Category</label><select class="form-control map-select" id="categoryColumn"></select></div>
+        <div class="form-group"><label class="form-label" for="accountColumn">Account</label><select class="form-control map-select" id="accountColumn"></select></div>
+        <div class="form-group"><label class="form-label" for="notesColumn">Notes</label><select class="form-control map-select" id="notesColumn"></select></div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" for="dateFormat">Date format</label>
+          <select class="form-control option-input" id="dateFormat">
+            <option value="YMD">2024-06-15 (year-month-day)</option>
+            <option value="MDY">06/15/2024 (month/day/year)</option>
+            <option value="DMY">15/06/2024 (day/month/year)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="amountSign">Amount column</label>
+          <select class="form-control option-input" id="amountSign">
+            <option value="negativeIsExpense">Negative amounts are money out</option>
+            <option value="positiveIsExpense">Positive amounts are money out</option>
+          </select>
+          <p class="help-text">Most bank accounts show spending as negative numbers; many credit card files show it as positive. Ignored when a Type or Debit/Credit column is chosen.</p>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" for="accountName">Account name</label>
+          <input type="text" class="form-control option-input" id="accountName" maxlength="100">
+          <p class="help-text">Used when the file has no account column.</p>
+        </div>
+        <div class="form-group">
+          <label class="checkbox" style="margin-top: 24px;"><input type="checkbox" id="skipDuplicates" checked> Skip rows already in the Transactions sheet (same date, type, amount and description)</label>
+        </div>
+      </div>
+
+      <div class="subheading">How the first rows will be imported</div>
+      <div id="checkResult" class="muted">Choose the columns above.</div>
+
+      <div class="button-row">
+        <button class="btn btn-outline" onclick="resetImport()">Choose another file</button>
+        <button class="btn" id="importButton" onclick="runImport()">Import transactions</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="section hidden" id="resultSection">
+    <div class="section-header"><div class="section-title">3. Done</div></div>
+    <div class="section-content">
+      <div id="resultMessage" class="alert alert-success"></div>
+      <div id="resultErrors"></div>
+      <div class="button-row">
+        <button class="btn btn-outline" onclick="resetImport()">Import another file</button>
+        <button class="btn" onclick="google.script.host.close()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="status" class="status hidden" role="status" aria-live="polite">
+    <span id="statusText"></span>
+    <button class="status-close" onclick="hideStatus()" aria-label="Dismiss">&times;</button>
+  </div>
+
+  <script>
+    const FIELDS = ['dateColumn', 'descriptionColumn', 'amountColumn', 'debitColumn', 'creditColumn', 'typeColumn', 'categoryColumn', 'accountColumn', 'notesColumn'];
+    const MAX_FILE_BYTES = 5 * 1024 * 1024;
+    let csvText = '';
+    let preview = null;
+    let checkTimer = null;
+    let checkSequence = 0;
+    let statusTimer = null;
+    let dateFormatChosen = false;
+
+    document.addEventListener('DOMContentLoaded', function() {
+      document.getElementById('csvFile').addEventListener('change', onFileChosen);
+      document.querySelectorAll('.map-select, .option-input, #skipDuplicates').forEach(function(input) {
+        input.addEventListener('change', scheduleCheck);
+      });
+      document.getElementById('accountName').addEventListener('input', scheduleCheck);
+      document.getElementById('dateFormat').addEventListener('change', function() { dateFormatChosen = true; });
+      document.getElementById('dateColumn').addEventListener('change', followDateFormat);
+    });
+
+    // Uses the format detected for the newly chosen date column, unless the user picked a format
+    function followDateFormat() {
+      const detected = preview && preview.dateFormats ? preview.dateFormats[Number(document.getElementById('dateColumn').value)] : null;
+      if (detected && !dateFormatChosen) document.getElementById('dateFormat').value = detected;
+    }
+
+    function onFileChosen(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      if (file.size > MAX_FILE_BYTES) {
+        showStatus('This file is larger than 5 MB. Split it into smaller files and import them one at a time.', 'error');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = function() {
+        requestPreview(String(reader.result || ''), file.name);
+      };
+      reader.onerror = function() {
+        showStatus('The file could not be read. Check that it is a CSV text file.', 'error');
+      };
+      reader.readAsText(file);
+    }
+
+    function previewPasted() {
+      const text = document.getElementById('csvText').value;
+      if (!text.trim()) {
+        showStatus('Paste the CSV text first, or choose a file.', 'error');
+        return;
+      }
+      requestPreview(text, 'pasted text');
+    }
+
+    function requestPreview(text, sourceName) {
+      const button = document.getElementById('previewButton');
+      button.disabled = true;
+      showStatus('Reading ' + sourceName + '...', 'info');
+      google.script.run
+        .withSuccessHandler(function(result) {
+          button.disabled = false;
+          hideStatus();
+          csvText = text;
+          preview = result;
+          document.getElementById('fileInfo').textContent = sourceName + ': ' + result.rowCount + ' rows, ' + result.columnCount + ' columns';
+          showMapping();
+        })
+        .withFailureHandler(function(error) {
+          button.disabled = false;
+          showStatus(errorText(error), 'error');
+        })
+        .previewCsvImport(text);
+    }
+
+    function showMapping() {
+      document.getElementById('hasHeader').checked = preview.hasHeader;
+      document.getElementById('dateFormat').value = preview.dateFormat;
+      dateFormatChosen = false;
+      document.getElementById('accountName').value = preview.defaultAccount || '';
+      fillColumnSelects();
+      FIELDS.forEach(function(field) {
+        document.getElementById(field).value = String(preview.mapping[field]);
+      });
+      renderPreviewTable();
+      document.getElementById('chooseSection').classList.add('hidden');
+      document.getElementById('resultSection').classList.add('hidden');
+      document.getElementById('mapSection').classList.remove('hidden');
+      runCheck();
+    }
+
+    function columnLabels() {
+      const hasHeader = document.getElementById('hasHeader').checked;
+      const labels = [];
+      for (let i = 0; i < preview.columnCount; i++) {
+        const name = hasHeader ? String(preview.rows[0][i] || '').trim() : '';
+        labels.push(name ? name : 'Column ' + (i + 1));
+      }
+      return labels;
+    }
+
+    function fillColumnSelects() {
+      const labels = columnLabels();
+      FIELDS.forEach(function(field) {
+        const select = document.getElementById(field);
+        const previous = select.value;
+        select.innerHTML = '<option value="-1">(not in this file)</option>' + labels.map(function(label, i) {
+          return '<option value="' + i + '">' + escapeHtml(label) + '</option>';
+        }).join('');
+        if (previous !== '') select.value = previous;
+        if (select.selectedIndex < 0) select.value = '-1';
+      });
+    }
+
+    function renderPreviewTable() {
+      const hasHeader = document.getElementById('hasHeader').checked;
+      const labels = columnLabels();
+      const rows = hasHeader ? preview.rows.slice(1) : preview.rows;
+      document.getElementById('previewTable').innerHTML =
+        '<thead><tr>' + labels.map(function(label) { return '<th>' + escapeHtml(label) + '</th>'; }).join('') + '</tr></thead>' +
+        '<tbody>' + rows.slice(0, 5).map(function(row) {
+          return '<tr>' + row.map(function(cell) { return '<td title="' + escapeHtml(cell) + '">' + escapeHtml(cell) + '</td>'; }).join('') + '</tr>';
+        }).join('') + '</tbody>';
+    }
+
+    function onHeaderToggle() {
+      fillColumnSelects();
+      renderPreviewTable();
+      scheduleCheck();
+    }
+
+    function currentOptions() {
+      const options = {
+        hasHeader: document.getElementById('hasHeader').checked,
+        dateFormat: document.getElementById('dateFormat').value,
+        amountSign: document.getElementById('amountSign').value,
+        account: document.getElementById('accountName').value,
+        skipDuplicates: document.getElementById('skipDuplicates').checked
+      };
+      FIELDS.forEach(function(field) {
+        options[field] = Number(document.getElementById(field).value);
+      });
+      return options;
+    }
+
+    function scheduleCheck() {
+      clearTimeout(checkTimer);
+      checkTimer = setTimeout(runCheck, 300);
+    }
+
+    // Asks the server how the first rows will be read with the current choices (nothing is written)
+    function runCheck() {
+      if (!preview) return;
+      const sequence = ++checkSequence;
+      const container = document.getElementById('checkResult');
+      container.innerHTML = '<span class="muted">Checking...</span>';
+      google.script.run
+        .withSuccessHandler(function(result) {
+          if (sequence !== checkSequence) return;
+          renderCheck(result);
+        })
+        .withFailureHandler(function(error) {
+          if (sequence !== checkSequence) return;
+          container.innerHTML = '<div class="alert alert-warning">' + escapeHtml(errorText(error)) + '</div>';
+        })
+        .checkCsvImport(csvText, currentOptions());
+    }
+
+    function renderCheck(result) {
+      const container = document.getElementById('checkResult');
+      let html = '';
+      if (result.sample.length) {
+        html += '<table class="table"><thead><tr><th>Line</th><th>Date</th><th>Description</th><th>Category</th><th class="num">Amount</th></tr></thead><tbody>' +
+          result.sample.map(function(row) {
+            const moneyIn = row.type === 'income';
+            return '<tr><td>' + row.line + '</td><td class="nowrap">' + escapeHtml(row.date) + '</td><td>' + escapeHtml(row.description) +
+              '</td><td>' + escapeHtml(row.category) + '</td><td class="num ' + (moneyIn ? 'amount-income' : 'amount-expense') + '">' +
+              (moneyIn ? '+' : '&minus;') + escapeHtml(row.amount.toFixed(2)) + '</td></tr>';
+          }).join('') + '</tbody></table>';
+      }
+      if (result.errors.length) {
+        html += '<ul class="error-list">' + result.errors.map(function(error) {
+          return '<li>Line ' + error.line + ': ' + escapeHtml(error.reason) + '</li>';
+        }).join('') + '</ul>';
+      }
+      html += '<p class="help-text">' + result.rowCount + ' row' + (result.rowCount === 1 ? '' : 's') + ' will be checked. + is money in, &minus; is money out. Blank categories are filled from earlier transactions with the same description, otherwise "Uncategorized".</p>';
+      container.innerHTML = html;
+    }
+
+    function runImport() {
+      const button = document.getElementById('importButton');
+      button.disabled = true;
+      button.textContent = 'Importing...';
+      google.script.run
+        .withSuccessHandler(function(result) {
+          button.disabled = false;
+          button.textContent = 'Import transactions';
+          showResult(result);
+        })
+        .withFailureHandler(function(error) {
+          button.disabled = false;
+          button.textContent = 'Import transactions';
+          showStatus(errorText(error), 'error');
+        })
+        .importTransactions(csvText, currentOptions());
+    }
+
+    function showResult(result) {
+      document.getElementById('mapSection').classList.add('hidden');
+      document.getElementById('resultSection').classList.remove('hidden');
+      const message = document.getElementById('resultMessage');
+      message.textContent = result.message;
+      message.className = 'alert ' + (result.imported ? 'alert-success' : 'alert-warning');
+      const errors = document.getElementById('resultErrors');
+      if (!result.errors.length) {
+        errors.innerHTML = '';
+        return;
+      }
+      errors.innerHTML = '<div class="subheading">Rows that were not imported</div><ul class="error-list">' +
+        result.errors.map(function(error) {
+          return '<li>Line ' + error.line + ': ' + escapeHtml(error.reason) + '</li>';
+        }).join('') + '</ul>' +
+        (result.errorCount > result.errors.length ? '<p class="help-text">and ' + (result.errorCount - result.errors.length) + ' more.</p>' : '');
+    }
+
+    function resetImport() {
+      csvText = '';
+      preview = null;
+      document.getElementById('csvFile').value = '';
+      document.getElementById('mapSection').classList.add('hidden');
+      document.getElementById('resultSection').classList.add('hidden');
+      document.getElementById('chooseSection').classList.remove('hidden');
+    }
+
+    function escapeHtml(value) {
+      return String(value === null || value === undefined ? '' : value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function errorText(error) {
+      return error && error.message ? error.message : String(error);
+    }
+
+    function showStatus(message, type) {
+      clearTimeout(statusTimer);
+      document.getElementById('statusText').textContent = message;
+      document.getElementById('status').className = 'status ' + (type || 'info');
+      if (type === 'success') statusTimer = setTimeout(hideStatus, 4000);
+    }
+
+    function hideStatus() {
+      document.getElementById('status').className = 'status hidden';
+    }
+  </script>
+</body>
+</html>

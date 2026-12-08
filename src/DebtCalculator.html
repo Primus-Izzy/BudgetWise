@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <title>Debt Payoff Calculator</title>
+  <?!= include('Styles'); ?>
+  <?!= include('Money'); ?>
+  <style>
+    body {
+      padding: 4px 4px 56px;
+    }
+
+    .debt-table input {
+      width: 100%;
+    }
+
+    .debt-table td {
+      vertical-align: middle;
+    }
+
+    .remove-button {
+      background: none;
+      border: none;
+      color: var(--red);
+      font: inherit;
+      font-size: 12px;
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 6px;
+    }
+
+    .remove-button:hover {
+      background: var(--red-soft);
+    }
+
+    .plans {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .plan h3 {
+      margin-bottom: 2px;
+    }
+
+    .plan-figures {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    .figure {
+      background: var(--background);
+      border: 1px solid #e9ecef;
+      border-radius: 8px;
+      padding: 8px;
+      text-align: center;
+    }
+
+    .figure-value {
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    .figure-label {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .plan.best {
+      outline: 2px solid #43a047;
+    }
+  </style>
+</head>
+<body>
+  <div class="section">
+    <div class="section-header">
+      <div class="section-title">Your debts</div>
+      <span class="muted" style="font-size: 12px;">Saved debts load from the Debts sheet</span>
+    </div>
+    <div class="section-content">
+      <table class="table debt-table">
+        <thead>
+          <tr><th style="width: 34%;">Name</th><th>Balance</th><th>Interest rate (APR %)</th><th>Minimum payment / month</th><th></th></tr>
+        </thead>
+        <tbody id="debtRows"></tbody>
+      </table>
+      <div class="button-row" style="justify-content: space-between;">
+        <button class="btn btn-outline btn-small" onclick="addDebtRow()">+ Add debt</button>
+        <button class="btn btn-outline btn-small" id="saveButton" onclick="saveDebtList()">Save debts to sheet</button>
+      </div>
+      <div class="form-row" style="margin-top: 14px; align-items: flex-end;">
+        <div class="form-group" style="margin-bottom: 0;">
+          <label class="form-label" for="extraPayment">Extra payment each month</label>
+          <input type="number" class="form-control" id="extraPayment" min="0" step="0.01" placeholder="0.00">
+          <p class="help-text">Paid on top of all minimum payments. When a debt is paid off, its minimum payment rolls over to the next one.</p>
+        </div>
+        <div class="form-group" style="margin-bottom: 0; flex: 0 0 auto;">
+          <button class="btn" id="calculateButton" onclick="calculate()">Calculate payoff plans</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="results" class="hidden">
+    <div id="summary" class="alert alert-info"></div>
+    <div class="plans">
+      <div class="section plan" id="snowballPlan"></div>
+      <div class="section plan" id="avalanchePlan"></div>
+    </div>
+    <p class="help-text">Interest is calculated monthly at APR / 12 and rounded to cents. Real statements can differ slightly (daily interest, fees, changing rates). This is an estimate, not financial advice.</p>
+  </div>
+
+  <div id="status" class="status hidden" role="status" aria-live="polite">
+    <span id="statusText"></span>
+    <button class="status-close" onclick="hideStatus()" aria-label="Dismiss">&times;</button>
+  </div>
+
+  <script>
+    let currency = null; // {code, symbol, decimals} from the server
+    let statusTimer = null;
+
+    document.addEventListener('DOMContentLoaded', function() {
+      google.script.run
+        .withSuccessHandler(function(result) {
+          currency = result.currency;
+          if (result.debts.length) result.debts.forEach(addDebtRow);
+          else addDebtRow();
+        })
+        .withFailureHandler(function(error) {
+          addDebtRow();
+          showStatus('Could not load saved debts: ' + errorText(error), 'error');
+        })
+        .getDebtCalculatorData();
+    });
+
+    function addDebtRow(debt) {
+      debt = debt || {};
+      const row = document.createElement('tr');
+      row.innerHTML =
+        '<td><input type="text" class="form-control debt-name" maxlength="100" placeholder="e.g. Credit card" aria-label="Debt name"></td>' +
+        '<td><input type="number" class="form-control debt-balance" min="0" step="0.01" placeholder="0.00" aria-label="Balance"></td>' +
+        '<td><input type="number" class="form-control debt-apr" min="0" max="100" step="0.01" placeholder="19.99" aria-label="Interest rate (APR %)"></td>' +
+        '<td><input type="number" class="form-control debt-minimum" min="0" step="0.01" placeholder="0.00" aria-label="Minimum monthly payment"></td>' +
+        '<td><button type="button" class="remove-button" title="Remove this debt">Remove</button></td>';
+      row.querySelector('.debt-name').value = debt.name || '';
+      row.querySelector('.debt-balance').value = numberText(debt.balance);
+      row.querySelector('.debt-apr').value = numberText(debt.apr);
+      row.querySelector('.debt-minimum').value = numberText(debt.minimumPayment);
+      row.querySelector('.remove-button').addEventListener('click', function() {
+        row.parentNode.removeChild(row);
+        if (!document.querySelectorAll('#debtRows tr').length) addDebtRow();
+      });
+      document.getElementById('debtRows').appendChild(row);
+    }
+
+    function collectDebts() {
+      return Array.prototype.map.call(document.querySelectorAll('#debtRows tr'), function(row) {
+        return {
+          name: row.querySelector('.debt-name').value,
+          balance: row.querySelector('.debt-balance').value,
+          apr: row.querySelector('.debt-apr').value,
+          minimumPayment: row.querySelector('.debt-minimum').value
+        };
+      });
+    }
+
+    function calculate() {
+      const button = document.getElementById('calculateButton');
+      button.disabled = true;
+      button.textContent = 'Calculating...';
+      google.script.run
+        .withSuccessHandler(function(result) {
+          button.disabled = false;
+          button.textContent = 'Calculate payoff plans';
+          renderResults(result);
+        })
+        .withFailureHandler(function(error) {
+          button.disabled = false;
+          button.textContent = 'Calculate payoff plans';
+          showStatus(errorText(error), 'error');
+        })
+        .calculateDebtPayoff(collectDebts(), document.getElementById('extraPayment').value);
+    }
+
+    function saveDebtList() {
+      const button = document.getElementById('saveButton');
+      button.disabled = true;
+      google.script.run
+        .withSuccessHandler(function(result) {
+          button.disabled = false;
+          showStatus(result.message, 'success');
+        })
+        .withFailureHandler(function(error) {
+          button.disabled = false;
+          showStatus(errorText(error), 'error');
+        })
+        .saveDebts(collectDebts());
+    }
+
+    function renderResults(result) {
+      document.getElementById('results').classList.remove('hidden');
+      const avalancheBetter = result.interestSaved > 0.004;
+      let summary = 'Paying ' + money(result.monthlyPayment) + ' a month in total toward ' + money(result.totalBalance) + ' of debt. ';
+      if (avalancheBetter) {
+        summary += 'The avalanche method saves ' + money(result.interestSaved) + ' in interest' +
+          (result.monthsSaved > 0 ? ' and ' + result.monthsSaved + ' month' + (result.monthsSaved === 1 ? '' : 's') : '') +
+          '. The snowball method pays off its first debt ' +
+          (result.snowball.order[0].paidOffMonth < result.avalanche.order[0].paidOffMonth ? 'sooner, which some people find motivating.' : 'at the same time or later.');
+      } else {
+        summary += 'Both methods cost the same in interest here, so choose the order that keeps you motivated.';
+      }
+      document.getElementById('summary').textContent = summary;
+      renderPlan('snowballPlan', 'Snowball', 'Smallest balance first', result.snowball, !avalancheBetter);
+      renderPlan('avalanchePlan', 'Avalanche', 'Highest interest rate first', result.avalanche, avalancheBetter);
+    }
+
+    function renderPlan(elementId, title, subtitle, plan, isBest) {
+      const element = document.getElementById(elementId);
+      element.className = 'section plan' + (isBest ? ' best' : '');
+      element.innerHTML =
+        '<div class="section-content">' +
+          '<h3>' + escapeHtml(title) + (isBest ? ' <span class="badge">Lowest interest</span>' : '') + '</h3>' +
+          '<div class="muted">' + escapeHtml(subtitle) + '</div>' +
+          '<div class="plan-figures">' +
+            '<div class="figure"><div class="figure-value">' + escapeHtml(duration(plan.months)) + '</div><div class="figure-label">Debt-free ' + escapeHtml(plan.debtFreeLabel) + '</div></div>' +
+            '<div class="figure"><div class="figure-value">' + escapeHtml(money(plan.totalInterest)) + '</div><div class="figure-label">Total interest</div></div>' +
+            '<div class="figure"><div class="figure-value">' + escapeHtml(money(plan.totalPaid)) + '</div><div class="figure-label">Total paid</div></div>' +
+          '</div>' +
+          '<table class="table"><thead><tr><th>#</th><th>Debt</th><th class="num">Paid off</th><th class="num">Interest</th></tr></thead><tbody>' +
+          plan.order.map(function(debt, i) {
+            return '<tr><td>' + (i + 1) + '</td><td>' + escapeHtml(debt.name) + '<div class="muted" style="font-size: 11px;">' +
+              escapeHtml(money(debt.startingBalance) + ' at ' + debt.apr + '%') + '</div></td><td class="num">' + escapeHtml(debt.paidOffLabel) +
+              '</td><td class="num">' + escapeHtml(money(debt.interestPaid)) + '</td></tr>';
+          }).join('') +
+          '</tbody></table>' +
+        '</div>';
+    }
+
+    function duration(months) {
+      const years = Math.floor(months / 12);
+      const rest = months % 12;
+      const parts = [];
+      if (years) parts.push(years + ' yr' + (years === 1 ? '' : 's'));
+      if (rest || !years) parts.push(rest + ' mo');
+      return parts.join(' ');
+    }
+
+    function numberText(value) {
+      return value === null || value === undefined || value === '' ? '' : String(value);
+    }
+
+    function money(amount) {
+      return formatMoney(amount, currency);
+    }
+
+    function escapeHtml(value) {
+      return String(value === null || value === undefined ? '' : value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function errorText(error) {
+      return error && error.message ? error.message : String(error);
+    }
+
+    function showStatus(message, type) {
+      clearTimeout(statusTimer);
+      document.getElementById('statusText').textContent = message;
+      document.getElementById('status').className = 'status ' + (type || 'info');
+      if (type !== 'error') statusTimer = setTimeout(hideStatus, 4000);
+    }
+
+    function hideStatus() {
+      document.getElementById('status').className = 'status hidden';
+    }
+  </script>
+</body>
+</html>

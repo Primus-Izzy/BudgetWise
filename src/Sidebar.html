@@ -4,36 +4,20 @@
   <base target="_top">
   <meta charset="utf-8">
   <title>BudgetWise</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <?!= include('Styles'); ?>
+  <?!= include('Money'); ?>
   <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-
-    body {
-      font-family: 'Inter', sans-serif;
-      font-size: 14px;
-      color: #333;
-      background: #f8f9fa;
-      line-height: 1.5;
-    }
-
     .header {
-      background: linear-gradient(135deg, #4CAF50 0%, #2E7D32 100%);
-      color: white;
-      padding: 20px;
-      text-align: center;
+      background: linear-gradient(135deg, #43a047 0%, #1b5e20 100%);
+      color: #ffffff;
+      padding: 14px 14px 12px;
       border-radius: 0 0 12px 12px;
-      margin-bottom: 20px;
+      margin-bottom: 12px;
     }
 
     .header h1 {
-      font-size: 24px;
+      font-size: 20px;
       font-weight: 700;
-      margin-bottom: 5px;
     }
 
     .header p {
@@ -42,314 +26,181 @@
     }
 
     .container {
-      padding: 0 20px 20px;
+      padding: 0 12px 60px;
     }
 
     .summary-cards {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 15px;
-      margin-bottom: 20px;
+      gap: 8px;
+      margin-bottom: 12px;
     }
 
     .summary-card {
-      background: white;
-      padding: 20px;
-      border-radius: 12px;
-      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+      background: #ffffff;
+      padding: 10px 8px;
+      border-radius: 10px;
+      box-shadow: 0 1px 3px rgba(60, 64, 67, 0.2);
       text-align: center;
-      position: relative;
-      overflow: hidden;
+      border-top: 3px solid #43a047;
+      min-width: 0;
     }
 
-    .summary-card::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 3px;
-      background: linear-gradient(90deg, #4CAF50, #81C784);
+    .summary-card.expense {
+      border-top-color: #e53935;
     }
 
-    .summary-card.expense::before {
-      background: linear-gradient(90deg, #F44336, #EF5350);
+    .summary-card.net {
+      border-top-color: #1e88e5;
     }
 
-    .summary-card.net::before {
-      background: linear-gradient(90deg, #2196F3, #42A5F5);
+    .summary-card.rate {
+      border-top-color: #8e24aa;
     }
 
     .card-value {
-      font-size: 24px;
+      font-size: 15px;
       font-weight: 700;
-      margin-bottom: 5px;
+      overflow-wrap: anywhere;
     }
 
     .card-value.positive {
-      color: #4CAF50;
+      color: var(--green);
     }
 
     .card-value.negative {
-      color: #F44336;
+      color: var(--red);
     }
 
     .card-value.neutral {
-      color: #2196F3;
+      color: var(--blue);
     }
 
     .card-label {
-      font-size: 12px;
-      color: #666;
+      font-size: 11px;
+      color: var(--muted);
       text-transform: uppercase;
       font-weight: 600;
-      letter-spacing: 0.5px;
-    }
-
-    .card-subtitle {
-      font-size: 10px;
-      color: #999;
-      margin-top: 2px;
-    }
-
-    .section {
-      background: white;
-      border-radius: 12px;
-      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-      margin-bottom: 20px;
-      overflow: hidden;
-    }
-
-    .section-header {
-      background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
-      padding: 15px 20px;
-      border-bottom: 1px solid #dee2e6;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .section-title {
-      font-weight: 600;
-      font-size: 16px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .section-title i {
-      color: #4CAF50;
-      font-size: 18px;
-    }
-
-    .section-content {
-      padding: 20px;
+      letter-spacing: 0.4px;
     }
 
     .quick-actions {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-bottom: 20px;
-    }
-
-    .btn {
-      background: #4CAF50;
-      color: white;
-      border: none;
-      padding: 12px 16px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-size: 13px;
-      font-weight: 600;
-      display: inline-flex;
-      align-items: center;
       gap: 8px;
-      transition: all 0.2s ease;
-      text-decoration: none;
-      justify-content: center;
-      text-align: center;
     }
 
-    .btn:hover {
-      background: #45a049;
-      transform: translateY(-2px);
-      box-shadow: 0 4px 12px rgba(76, 175, 80, 0.3);
-    }
-
-    .btn-outline {
-      background: transparent;
-      color: #4CAF50;
-      border: 2px solid #4CAF50;
-    }
-
-    .btn-outline:hover {
-      background: #4CAF50;
-      color: white;
-    }
-
-    .btn-secondary {
-      background: #2196F3;
-    }
-
-    .btn-secondary:hover {
-      background: #1976D2;
-      box-shadow: 0 4px 12px rgba(33, 150, 243, 0.3);
-    }
-
-    .btn-warning {
-      background: #FF9800;
-    }
-
-    .btn-warning:hover {
-      background: #F57C00;
-      box-shadow: 0 4px 12px rgba(255, 152, 0, 0.3);
-    }
-
-    .btn-full {
-      grid-column: 1 / -1;
-      padding: 16px;
-      font-size: 14px;
-    }
-
-    .budget-list {
-      max-height: 300px;
-      overflow-y: auto;
-    }
-
-    .budget-item {
-      display: flex;
-      align-items: center;
-      padding: 15px 0;
-      border-bottom: 1px solid #f0f0f0;
-    }
-
-    .budget-item:last-child {
-      border-bottom: none;
-    }
-
-    .budget-icon {
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      background: #4CAF50;
-      color: white;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-right: 15px;
-      flex-shrink: 0;
-    }
-
-    .budget-info {
-      flex: 1;
-    }
-
-    .budget-category {
-      font-weight: 600;
-      margin-bottom: 2px;
-    }
-
-    .budget-amounts {
+    .quick-actions .btn {
+      padding: 8px 6px;
       font-size: 12px;
-      color: #666;
     }
 
-    .budget-progress {
-      margin-top: 8px;
-    }
-
-    .progress-bar {
-      width: 100%;
-      height: 6px;
-      background: #f0f0f0;
-      border-radius: 3px;
-      overflow: hidden;
-    }
-
-    .progress-fill {
-      height: 100%;
-      background: #4CAF50;
-      transition: width 0.3s ease;
-    }
-
-    .progress-fill.warning {
-      background: #FF9800;
-    }
-
-    .progress-fill.danger {
-      background: #F44336;
-    }
-
-    .progress-text {
-      font-size: 11px;
-      color: #666;
-      margin-top: 2px;
-      text-align: right;
-    }
-
-    .transaction-list {
-      max-height: 250px;
-      overflow-y: auto;
-    }
-
+    .budget-item,
     .transaction-item {
       display: flex;
       align-items: center;
-      padding: 12px 0;
+      gap: 10px;
+      padding: 9px 0;
       border-bottom: 1px solid #f0f0f0;
     }
 
+    .budget-item:last-child,
     .transaction-item:last-child {
       border-bottom: none;
     }
 
+    .budget-info,
+    .transaction-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .budget-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      align-items: baseline;
+    }
+
+    .budget-category,
+    .transaction-description {
+      font-weight: 600;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .budget-amounts,
+    .transaction-details {
+      font-size: 11px;
+      color: var(--muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Amounts with a currency symbol are long: let them wrap instead of being cut off. */
+    .budget-amounts {
+      white-space: normal;
+    }
+
+    .budget-progress {
+      margin-top: 5px;
+    }
+
     .transaction-icon {
-      width: 35px;
-      height: 35px;
+      width: 26px;
+      height: 26px;
       border-radius: 50%;
       display: flex;
       align-items: center;
       justify-content: center;
-      margin-right: 12px;
       flex-shrink: 0;
-      font-size: 14px;
+      font-weight: 700;
     }
 
-    .transaction-icon.income {
-      background: #E8F5E8;
-      color: #4CAF50;
+    .transaction-icon.in {
+      background: var(--green-soft);
+      color: var(--green);
     }
 
-    .transaction-icon.expense {
-      background: #FFEBEE;
-      color: #F44336;
-    }
-
-    .transaction-info {
-      flex: 1;
-    }
-
-    .transaction-description {
-      font-weight: 500;
-      margin-bottom: 2px;
-    }
-
-    .transaction-details {
-      font-size: 11px;
-      color: #666;
+    .transaction-icon.out {
+      background: var(--red-soft);
+      color: var(--red);
     }
 
     .transaction-amount {
       font-weight: 600;
+      white-space: nowrap;
     }
 
-    .transaction-amount.income {
-      color: #4CAF50;
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
     }
 
-    .transaction-amount.expense {
-      color: #F44336;
+    .stat-item {
+      text-align: center;
+      padding: 8px 4px;
+      background: var(--background);
+      border-radius: 8px;
+      border: 1px solid #e9ecef;
+      min-width: 0;
+    }
+
+    .stat-value {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--green);
+      overflow-wrap: anywhere;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      font-weight: 600;
     }
 
     .modal {
@@ -359,358 +210,138 @@
       left: 0;
       width: 100%;
       height: 100%;
-      background: rgba(0,0,0,0.5);
+      background: rgba(0, 0, 0, 0.45);
       z-index: 1000;
+      overflow-y: auto;
     }
 
     .modal-content {
-      background: white;
-      width: 90%;
-      max-width: 500px;
-      margin: 50px auto;
+      background: #ffffff;
+      width: calc(100% - 16px);
+      margin: 12px auto;
       border-radius: 12px;
-      padding: 25px;
-      max-height: 80vh;
-      overflow-y: auto;
+      padding: 14px;
     }
 
     .modal-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 20px;
-      padding-bottom: 15px;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
       border-bottom: 1px solid #e9ecef;
-    }
-
-    .modal-header h3 {
-      margin: 0;
-      color: #333;
     }
 
     .close {
       background: none;
       border: none;
-      font-size: 24px;
-      color: #999;
+      font-size: 22px;
+      color: var(--muted);
       cursor: pointer;
-      padding: 0;
       width: 30px;
       height: 30px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
       border-radius: 50%;
-      transition: all 0.2s ease;
     }
 
     .close:hover {
       background: #f0f0f0;
-      color: #333;
     }
 
-    .form-group {
-      margin-bottom: 20px;
-    }
-
-    .form-label {
-      display: block;
-      margin-bottom: 8px;
-      font-weight: 600;
-      color: #333;
-      font-size: 14px;
-    }
-
-    .form-control {
-      width: 100%;
-      padding: 12px 16px;
-      border: 2px solid #e1e5e9;
-      border-radius: 8px;
-      font-size: 14px;
-      transition: all 0.2s ease;
-      background: #fafafa;
-    }
-
-    .form-control:focus {
-      outline: none;
-      border-color: #4CAF50;
-      box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.1);
-      background: white;
-    }
-
-    .form-row {
-      display: flex;
-      gap: 15px;
-    }
-
-    .form-row .form-group {
-      flex: 1;
-    }
-
-    .form-select {
-      appearance: none;
-      background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6,9 12,15 18,9'%3e%3c/polyline%3e%3c/svg%3e");
-      background-repeat: no-repeat;
-      background-position: right 12px center;
-      background-size: 20px;
-      padding-right: 40px;
-    }
-
-    .help-text {
-      font-size: 12px;
-      color: #666;
-      margin-top: 5px;
-    }
-
-    .alert {
-      padding: 15px;
-      border-radius: 8px;
-      margin-bottom: 20px;
-      font-size: 14px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .alert-info {
-      background: #E3F2FD;
-      border: 1px solid #BBDEFB;
-      color: #1565C0;
-    }
-
-    .alert-success {
-      background: #E8F5E8;
-      border: 1px solid #C8E6C9;
-      color: #2E7D32;
-    }
-
-    .alert-warning {
-      background: #FFF8E1;
-      border: 1px solid #FFECB3;
-      color: #F57F17;
-    }
-
-    .empty-state {
-      text-align: center;
-      padding: 40px 20px;
-      color: #666;
-    }
-
-    .empty-state i {
-      font-size: 48px;
-      color: #ddd;
-      margin-bottom: 15px;
-    }
-
-    .empty-state h3 {
-      margin-bottom: 8px;
-      color: #333;
-    }
-
-    .empty-state p {
-      font-size: 14px;
-      line-height: 1.5;
-    }
-
-    .loading {
-      display: none;
-      text-align: center;
-      padding: 30px;
-    }
-
-    .spinner {
-      border: 3px solid #f3f3f3;
-      border-top: 3px solid #4CAF50;
-      border-radius: 50%;
-      width: 30px;
-      height: 30px;
-      animation: spin 1s linear infinite;
-      margin: 0 auto 15px;
-    }
-
-    @keyframes spin {
-      0% { transform: rotate(0deg); }
-      100% { transform: rotate(360deg); }
-    }
-
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-      gap: 15px;
-      margin-bottom: 20px;
-    }
-
-    .stat-item {
-      text-align: center;
-      padding: 15px;
-      background: #f8f9fa;
-      border-radius: 8px;
-      border: 1px solid #e9ecef;
-    }
-
-    .stat-value {
-      font-size: 20px;
-      font-weight: 700;
-      color: #4CAF50;
-      margin-bottom: 5px;
-    }
-
-    .stat-label {
+    .refreshing {
       font-size: 11px;
-      color: #666;
-      text-transform: uppercase;
-      font-weight: 600;
-      letter-spacing: 0.5px;
+      color: var(--muted);
     }
   </style>
 </head>
 <body>
   <div class="header">
-    <h1><i class="fas fa-wallet"></i> BudgetWise</h1>
+    <h1>BudgetWise</h1>
     <p>The easiest way to manage your money</p>
   </div>
 
   <div class="container">
+    <!-- Shown until the BudgetWise sheets exist -->
+    <div id="setupPanel" class="section hidden">
+      <div class="section-content">
+        <h3>Welcome to BudgetWise</h3>
+        <p class="help-text" style="margin-bottom: 10px;">Setup creates the Transactions, Budgets, Categories and Monthly Summary sheets in this spreadsheet, adds default categories and a few example budgets you can change.</p>
+        <button class="btn btn-block" id="setupButton" onclick="runSetup()">Set up BudgetWise</button>
+      </div>
+    </div>
+
     <!-- Financial Summary -->
     <div class="summary-cards">
       <div class="summary-card">
-        <div class="card-value positive" id="totalIncome">—</div>
+        <div class="card-value positive" id="totalIncome">-</div>
         <div class="card-label">Income</div>
-        <div class="card-subtitle">This month</div>
       </div>
       <div class="summary-card expense">
-        <div class="card-value negative" id="totalExpenses">—</div>
+        <div class="card-value negative" id="totalExpenses">-</div>
         <div class="card-label">Expenses</div>
-        <div class="card-subtitle">This month</div>
       </div>
       <div class="summary-card net">
-        <div class="card-value neutral" id="netAmount">—</div>
-        <div class="card-label">Net Amount</div>
-        <div class="card-subtitle">Income - Expenses</div>
+        <div class="card-value neutral" id="netAmount">-</div>
+        <div class="card-label">Net</div>
       </div>
-      <div class="summary-card">
-        <div class="card-value neutral" id="savingsRate">0%</div>
-        <div class="card-label">Savings Rate</div>
-        <div class="card-subtitle">Financial health</div>
+      <div class="summary-card rate">
+        <div class="card-value neutral" id="savingsRate">-</div>
+        <div class="card-label">Savings rate</div>
       </div>
     </div>
+    <p class="help-text" id="monthLabel" style="margin: -6px 0 12px; text-align: center;">Loading...</p>
 
     <!-- Quick Actions -->
     <div class="section">
       <div class="section-header">
-        <div class="section-title">
-          <i class="fas fa-bolt"></i>
-          Quick Actions
-        </div>
+        <div class="section-title">Quick actions</div>
       </div>
       <div class="section-content">
         <div class="quick-actions">
-          <button class="btn" onclick="showAddTransaction()">
-            <i class="fas fa-plus"></i> Add Transaction
-          </button>
-          <button class="btn btn-secondary" onclick="showCreateBudget()">
-            <i class="fas fa-chart-pie"></i> New Budget
-          </button>
-          <button class="btn btn-outline" onclick="showDashboard()">
-            <i class="fas fa-chart-line"></i> Dashboard
-          </button>
-          <button class="btn btn-warning" onclick="importTransactions()">
-            <i class="fas fa-upload"></i> Import CSV
-          </button>
+          <button class="btn" onclick="showAddTransaction()">+ Add transaction</button>
+          <button class="btn btn-secondary" onclick="showCreateBudget()">New budget</button>
+          <button class="btn btn-outline" id="dashboardButton" onclick="openDashboard()">Dashboard</button>
+          <button class="btn btn-warning" id="importButton" onclick="openImport()">Import CSV</button>
         </div>
-      </div>
-    </div>
-
-    <!-- Recurring Transactions -->
-    <div class="section">
-      <div class="section-header">
-        <div class="section-title">
-          <i class="fas fa-repeat"></i>
-          Recurring
-        </div>
-        <button class="btn btn-outline" onclick="showAddRecurring()" style="padding: 6px 12px; font-size: 12px;" aria-label="Add recurring transaction" title="Add recurring transaction">
-          <i class="fas fa-plus"></i>
-        </button>
-      </div>
-      <div class="section-content">
-        <div id="recurringList" class="budget-list">
-          <div class="loading">
-            <div class="spinner"></div>
-            <div>Loading recurring transactions...</div>
-          </div>
-        </div>
-        <button class="btn" id="generateRecurringBtn" onclick="generateRecurring()" style="margin-top: 10px;">
-          <i class="fas fa-play"></i> Generate what is due
-        </button>
-        <div id="recurringResult" style="font-size: 12px; color: #666; margin-top: 8px;"></div>
-      </div>
-    </div>
-
-    <!-- Savings Goals -->
-    <div class="section">
-      <div class="section-header">
-        <div class="section-title">
-          <i class="fas fa-piggy-bank"></i>
-          Savings Goals
-        </div>
-        <button class="btn btn-outline" onclick="showAddGoal()" style="padding: 6px 12px; font-size: 12px;" aria-label="Add savings goal" title="Add savings goal">
-          <i class="fas fa-plus"></i>
-        </button>
-      </div>
-      <div class="section-content">
-        <div id="goalsList" class="budget-list">
-          <div class="loading">
-            <div class="spinner"></div>
-            <div>Loading savings goals...</div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Currency -->
-    <div class="section">
-      <div class="section-header">
-        <div class="section-title">
-          <i class="fas fa-globe"></i>
-          Currency
-        </div>
-      </div>
-      <div class="section-content">
-        <div class="form-group">
-          <label class="form-label" for="currencySelect">Display currency</label>
-          <select class="form-control form-select" id="currencySelect">
-            <option value="NGN">NGN — Nigerian Naira</option>
-          </select>
-        </div>
-        <button class="btn" onclick="saveCurrency()">
-          <i class="fas fa-check"></i> Apply currency
-        </button>
-        <p id="currencyNote" style="font-size: 12px; color: #666; margin-top: 8px;">
-          Cross-currency rates come from GOOGLEFINANCE inside the sheet and lag the market by about 10-20 minutes.
-        </p>
-        <p style="font-size: 12px; color: #666;">
-          Changing this re-formats existing figures. It does not convert them.
-        </p>
       </div>
     </div>
 
     <!-- Budget Overview -->
     <div class="section">
       <div class="section-header">
-        <div class="section-title">
-          <i class="fas fa-bullseye"></i>
-          Budget Overview
-        </div>
-        <button class="btn btn-outline" onclick="refreshBudgets()" style="padding: 6px 12px; font-size: 12px;" aria-label="Refresh budgets" title="Refresh budgets">
-          <i class="fas fa-sync-alt"></i>
-        </button>
+        <div class="section-title">Budgets</div>
+        <button class="btn btn-outline btn-small" onclick="refreshData()" title="Reload budgets and transactions">Refresh</button>
       </div>
       <div class="section-content">
-        <div id="budgetsList" class="budget-list">
-          <div class="loading">
-            <div class="spinner"></div>
-            <div>Loading budgets...</div>
-          </div>
+        <div id="budgetsList">
+          <div class="loading"><div class="spinner"></div>Loading budgets...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recurring transactions -->
+    <div class="section">
+      <div class="section-header">
+        <div class="section-title">Recurring</div>
+        <button class="btn btn-outline btn-small" onclick="showAddRecurring()" aria-label="Add a recurring transaction" title="Add a recurring transaction">+ Add</button>
+      </div>
+      <div class="section-content">
+        <div id="recurringList">
+          <div class="loading"><div class="spinner"></div>Loading recurring transactions...</div>
+        </div>
+        <button class="btn btn-block" id="generateRecurringButton" onclick="generateRecurring()" style="margin-top: 10px;" disabled>Nothing due</button>
+        <p class="help-text" id="recurringResult" style="margin-top: 8px;"></p>
+      </div>
+    </div>
+
+    <!-- Savings goals -->
+    <div class="section">
+      <div class="section-header">
+        <div class="section-title">Savings goals</div>
+        <button class="btn btn-outline btn-small" onclick="showAddGoal()" aria-label="Add a savings goal" title="Add a savings goal">+ Add</button>
+      </div>
+      <div class="section-content">
+        <div id="goalsList">
+          <div class="loading"><div class="spinner"></div>Loading savings goals...</div>
         </div>
       </div>
     </div>
@@ -718,31 +349,35 @@
     <!-- Recent Transactions -->
     <div class="section">
       <div class="section-header">
-        <div class="section-title">
-          <i class="fas fa-history"></i>
-          Recent Transactions
-        </div>
-        <button class="btn btn-outline" onclick="refreshTransactions()" style="padding: 6px 12px; font-size: 12px;" aria-label="Refresh transactions" title="Refresh transactions">
-          <i class="fas fa-sync-alt"></i>
-        </button>
+        <div class="section-title">Recent transactions</div>
+        <span class="refreshing" id="refreshing"></span>
       </div>
       <div class="section-content">
-        <div id="transactionsList" class="transaction-list">
-          <div class="loading">
-            <div class="spinner"></div>
-            <div>Loading transactions...</div>
-          </div>
+        <div id="transactionsList">
+          <div class="loading"><div class="spinner"></div>Loading transactions...</div>
         </div>
+      </div>
+    </div>
+
+    <!-- Currency -->
+    <div class="section">
+      <div class="section-header">
+        <div class="section-title">Currency</div>
+      </div>
+      <div class="section-content">
+        <div class="form-group">
+          <label class="form-label" for="currencySelect">Display currency</label>
+          <select class="form-control" id="currencySelect"></select>
+        </div>
+        <button class="btn btn-block" id="applyCurrencyButton" onclick="saveCurrency()">Apply currency</button>
+        <p class="help-text" id="currencyNote" style="margin-top: 8px;">Changing the currency re-formats existing figures. It does not convert them.</p>
       </div>
     </div>
 
     <!-- Monthly Stats -->
     <div class="section">
       <div class="section-header">
-        <div class="section-title">
-          <i class="fas fa-chart-bar"></i>
-          Monthly Stats
-        </div>
+        <div class="section-title">This month</div>
       </div>
       <div class="section-content">
         <div class="stats-grid">
@@ -752,11 +387,11 @@
           </div>
           <div class="stat-item">
             <div class="stat-value" id="topCategory">-</div>
-            <div class="stat-label">Top Category</div>
+            <div class="stat-label">Top category</div>
           </div>
           <div class="stat-item">
-            <div class="stat-value" id="avgTransaction">—</div>
-            <div class="stat-label">Avg Amount</div>
+            <div class="stat-value" id="avgTransaction">-</div>
+            <div class="stat-label">Avg expense</div>
           </div>
         </div>
       </div>
@@ -764,13 +399,13 @@
   </div>
 
   <!-- Add Transaction Modal -->
-  <div id="addTransactionModal" class="modal">
+  <div id="addTransactionModal" class="modal" role="dialog" aria-labelledby="addTransactionTitle">
     <div class="modal-content">
       <div class="modal-header">
-        <h3><i class="fas fa-plus-circle"></i> Add Transaction</h3>
-        <button class="close" onclick="closeModal('addTransactionModal')">&times;</button>
+        <h3 id="addTransactionTitle">Add transaction</h3>
+        <button class="close" onclick="closeModal('addTransactionModal')" aria-label="Close">&times;</button>
       </div>
-      
+
       <form id="addTransactionForm">
         <div class="form-row">
           <div class="form-group">
@@ -779,7 +414,7 @@
           </div>
           <div class="form-group">
             <label class="form-label" for="transactionType">Type</label>
-            <select class="form-control form-select" id="transactionType" required>
+            <select class="form-control" id="transactionType" onchange="updateCategoryOptions()">
               <option value="expense">Expense</option>
               <option value="income">Income</option>
             </select>
@@ -788,115 +423,106 @@
 
         <div class="form-group">
           <label class="form-label" for="transactionDescription">Description</label>
-          <input type="text" class="form-control" id="transactionDescription" placeholder="Coffee, Salary, etc." required>
+          <input type="text" class="form-control" id="transactionDescription" placeholder="Coffee, Salary, etc." maxlength="250" required>
         </div>
 
         <div class="form-row">
           <div class="form-group">
-            <label class="form-label" for="transactionAmount">Amount (<span class="currency-code">NGN</span>)</label>
-            <input type="number" class="form-control" id="transactionAmount" placeholder="0.00" step="0.01" required>
+            <label class="form-label" for="transactionAmount">Amount</label>
+            <input type="number" class="form-control" id="transactionAmount" placeholder="0.00" step="0.01" min="0.01" required>
           </div>
           <div class="form-group">
             <label class="form-label" for="transactionCategory">Category</label>
-            <select class="form-control form-select" id="transactionCategory" required>
-              <option value="">Select category...</option>
+            <select class="form-control" id="transactionCategory" required>
+              <option value="">Select...</option>
             </select>
           </div>
         </div>
 
         <div class="form-group">
           <label class="form-label" for="transactionAccount">Account</label>
-          <input type="text" class="form-control" id="transactionAccount" placeholder="Primary, Credit Card, etc." value="Primary">
+          <input type="text" class="form-control" id="transactionAccount" placeholder="Primary, Credit Card, etc." maxlength="100">
         </div>
 
         <div class="form-group">
-          <label class="form-label" for="transactionNotes">Notes (Optional)</label>
-          <textarea class="form-control" id="transactionNotes" rows="2" placeholder="Additional details..."></textarea>
+          <label class="form-label" for="transactionNotes">Notes (optional)</label>
+          <textarea class="form-control" id="transactionNotes" rows="2" maxlength="1000" placeholder="Additional details..."></textarea>
         </div>
 
-        <div style="display: flex; gap: 15px; justify-content: flex-end; margin-top: 25px;">
+        <div class="button-row">
           <button type="button" class="btn btn-outline" onclick="closeModal('addTransactionModal')">Cancel</button>
-          <button type="submit" class="btn">
-            <i class="fas fa-plus"></i> Add Transaction
-          </button>
+          <button type="submit" class="btn" id="saveTransactionButton">Save transaction</button>
         </div>
       </form>
     </div>
   </div>
 
   <!-- Create Budget Modal -->
-  <div id="createBudgetModal" class="modal">
+  <div id="createBudgetModal" class="modal" role="dialog" aria-labelledby="createBudgetTitle">
     <div class="modal-content">
       <div class="modal-header">
-        <h3><i class="fas fa-bullseye"></i> Create Budget</h3>
-        <button class="close" onclick="closeModal('createBudgetModal')">&times;</button>
+        <h3 id="createBudgetTitle">Create budget</h3>
+        <button class="close" onclick="closeModal('createBudgetModal')" aria-label="Close">&times;</button>
       </div>
-      
+
       <form id="createBudgetForm">
-        <div class="alert alert-info">
-          <i class="fas fa-info-circle"></i>
-          Set spending limits for your expense categories to stay on track.
-        </div>
+        <div class="alert alert-info">Set a spending limit for an expense category. Spending is counted from the Transactions sheet for the current week, month, quarter or year.</div>
 
         <div class="form-group">
           <label class="form-label" for="budgetCategory">Category</label>
-          <select class="form-control form-select" id="budgetCategory" required>
-            <option value="">Select category...</option>
+          <select class="form-control" id="budgetCategory" required>
+            <option value="">Select...</option>
           </select>
         </div>
 
         <div class="form-row">
           <div class="form-group">
-            <label class="form-label" for="budgetAmount">Budget Amount (<span class="currency-code">NGN</span>)</label>
-            <input type="number" class="form-control" id="budgetAmount" placeholder="500.00" step="0.01" required>
+            <label class="form-label" for="budgetAmount">Limit</label>
+            <input type="number" class="form-control" id="budgetAmount" placeholder="500.00" step="0.01" min="0.01" required>
           </div>
           <div class="form-group">
             <label class="form-label" for="budgetPeriod">Period</label>
-            <select class="form-control form-select" id="budgetPeriod">
+            <select class="form-control" id="budgetPeriod">
               <option value="monthly">Monthly</option>
               <option value="weekly">Weekly</option>
+              <option value="quarterly">Quarterly</option>
               <option value="yearly">Yearly</option>
             </select>
           </div>
         </div>
 
-        <div style="display: flex; gap: 15px; justify-content: flex-end; margin-top: 25px;">
+        <div class="button-row">
           <button type="button" class="btn btn-outline" onclick="closeModal('createBudgetModal')">Cancel</button>
-          <button type="submit" class="btn">
-            <i class="fas fa-bullseye"></i> Create Budget
-          </button>
+          <button type="submit" class="btn" id="saveBudgetButton">Save budget</button>
         </div>
       </form>
     </div>
   </div>
 
   <!-- Add Recurring Transaction Modal -->
-  <div id="addRecurringModal" class="modal">
+  <div id="addRecurringModal" class="modal" role="dialog" aria-labelledby="addRecurringTitle">
     <div class="modal-content">
       <div class="modal-header">
-        <h3><i class="fas fa-repeat"></i> Recurring transaction</h3>
-        <button class="close" onclick="closeModal('addRecurringModal')">&times;</button>
+        <h3 id="addRecurringTitle">Recurring transaction</h3>
+        <button class="close" onclick="closeModal('addRecurringModal')" aria-label="Close">&times;</button>
       </div>
 
       <form id="addRecurringForm">
-        <div class="alert alert-info">
-          <i class="fas fa-info-circle"></i>
-          This saves a definition. Transactions appear only when an occurrence falls due and you generate it.
-        </div>
+        <div class="alert alert-info">This saves a definition. Transactions appear only when an occurrence falls due and you generate it.</div>
 
         <div class="form-group">
           <label class="form-label" for="recurringDescription">Description</label>
-          <input type="text" class="form-control" id="recurringDescription" placeholder="Rent, Salary, Subscription" required>
+          <input type="text" class="form-control" id="recurringDescription" placeholder="Rent, Salary, Subscription" maxlength="250" required>
         </div>
 
         <div class="form-row">
           <div class="form-group">
-            <label class="form-label" for="recurringAmount">Amount (<span class="currency-code">NGN</span>)</label>
-            <input type="number" class="form-control" id="recurringAmount" placeholder="0.00" step="0.01" required>
+            <label class="form-label" for="recurringAmount">Amount (<span class="currency-code"></span>)</label>
+            <input type="number" class="form-control" id="recurringAmount" placeholder="0.00" step="0.01" min="0.01" required>
           </div>
           <div class="form-group">
             <label class="form-label" for="recurringType">Type</label>
-            <select class="form-control form-select" id="recurringType">
+            <select class="form-control" id="recurringType" onchange="updateRecurringCategories()">
               <option value="expense">Expense</option>
               <option value="income">Income</option>
             </select>
@@ -906,13 +532,13 @@
         <div class="form-row">
           <div class="form-group">
             <label class="form-label" for="recurringCategory">Category</label>
-            <select class="form-control form-select" id="recurringCategory" required>
-              <option value="">Select category...</option>
+            <select class="form-control" id="recurringCategory" required>
+              <option value="">Select...</option>
             </select>
           </div>
           <div class="form-group">
             <label class="form-label" for="recurringFrequency">Frequency</label>
-            <select class="form-control form-select" id="recurringFrequency">
+            <select class="form-control" id="recurringFrequency">
               <option value="monthly">Monthly</option>
             </select>
           </div>
@@ -925,41 +551,38 @@
           </div>
           <div class="form-group">
             <label class="form-label" for="recurringAccount">Account</label>
-            <input type="text" class="form-control" id="recurringAccount" value="Primary">
+            <input type="text" class="form-control" id="recurringAccount" maxlength="100">
           </div>
         </div>
 
-        <div style="display: flex; gap: 15px; justify-content: flex-end; margin-top: 25px;">
+        <div class="button-row">
           <button type="button" class="btn btn-outline" onclick="closeModal('addRecurringModal')">Cancel</button>
-          <button type="submit" class="btn"><i class="fas fa-save"></i> Save definition</button>
+          <button type="submit" class="btn" id="saveRecurringButton">Save definition</button>
         </div>
       </form>
     </div>
   </div>
 
   <!-- Add Savings Goal Modal -->
-  <div id="addGoalModal" class="modal">
+  <div id="addGoalModal" class="modal" role="dialog" aria-labelledby="addGoalTitle">
     <div class="modal-content">
       <div class="modal-header">
-        <h3><i class="fas fa-piggy-bank"></i> Savings goal</h3>
-        <button class="close" onclick="closeModal('addGoalModal')">&times;</button>
+        <h3 id="addGoalTitle">Savings goal</h3>
+        <button class="close" onclick="closeModal('addGoalModal')" aria-label="Close">&times;</button>
       </div>
 
       <form id="addGoalForm">
-        <div class="alert alert-info">
-          <i class="fas fa-info-circle"></i>
-          Progress is measured from real transactions in the linked category from the start date onward.
-        </div>
+        <div class="alert alert-info">Progress is measured from the transactions in the linked category, from the start date onward.</div>
 
         <div class="form-group">
           <label class="form-label" for="goalName">Goal</label>
-          <input type="text" class="form-control" id="goalName" placeholder="Emergency fund" required>
+          <input type="text" class="form-control" id="goalName" placeholder="Emergency fund" maxlength="100" required>
         </div>
 
         <div class="form-row">
           <div class="form-group">
-            <label class="form-label" for="goalAmount">Target amount (<span class="currency-code">NGN</span>)</label>
-            <input type="number" class="form-control" id="goalAmount" placeholder="0.00" step="0.01" required>
+            <label class="form-label" for="goalAmount">Target (<span class="currency-code"></span>)</label>
+            <input type="number" class="form-control" id="goalAmount" placeholder="0.00" step="0.01" min="0.01" required>
           </div>
           <div class="form-group">
             <label class="form-label" for="goalTargetDate">Target date</label>
@@ -970,8 +593,8 @@
         <div class="form-row">
           <div class="form-group">
             <label class="form-label" for="goalCategory">Linked category</label>
-            <select class="form-control form-select" id="goalCategory" required>
-              <option value="">Select category...</option>
+            <select class="form-control" id="goalCategory" required>
+              <option value="">Select...</option>
             </select>
           </div>
           <div class="form-group">
@@ -980,474 +603,248 @@
           </div>
         </div>
 
-        <div style="display: flex; gap: 15px; justify-content: flex-end; margin-top: 25px;">
+        <div class="button-row">
           <button type="button" class="btn btn-outline" onclick="closeModal('addGoalModal')">Cancel</button>
-          <button type="submit" class="btn"><i class="fas fa-save"></i> Save goal</button>
+          <button type="submit" class="btn" id="saveGoalButton">Save goal</button>
         </div>
       </form>
     </div>
   </div>
 
-  <script>
-    let budgetWiseData = {};
+  <div id="status" class="status hidden" role="status" aria-live="polite">
+    <span id="statusText"></span>
+    <button class="status-close" onclick="hideStatus()" aria-label="Dismiss">&times;</button>
+  </div>
 
-    // Mirrors formatMoney() in Currency.gs so the sidebar and the sheet agree.
-    let currency = { code: 'NGN', name: 'Nigerian Naira', symbol: '₦', decimals: 2 };
+  <script>
+    let budgetWiseData = null;
+    let statusTimer = null;
 
     // Initialize the interface
     document.addEventListener('DOMContentLoaded', function() {
-      // Set today's date as default
-      const today = new Date();
-      document.getElementById('transactionDate').valueAsDate = today;
-      document.getElementById('recurringNextDate').valueAsDate = today;
-      document.getElementById('goalStartDate').valueAsDate = today;
-
-      loadCurrencyOptions();
+      document.getElementById('transactionDate').value = localToday();
+      document.getElementById('recurringNextDate').value = localToday();
+      document.getElementById('goalStartDate').value = localToday();
+      document.getElementById('addTransactionForm').addEventListener('submit', submitTransaction);
+      document.getElementById('createBudgetForm').addEventListener('submit', submitBudget);
+      document.getElementById('addRecurringForm').addEventListener('submit', submitRecurring);
+      document.getElementById('addGoalForm').addEventListener('submit', submitGoal);
       loadBudgetWiseData();
-
-      // Auto-refresh every 30 seconds
-      setInterval(loadBudgetWiseData, 30000);
+      loadCurrencyOptions();
     });
-
-    function applyCurrency(c) {
-      if (!c || !c.code) return;
-      currency = c;
-      document.querySelectorAll('.currency-code').forEach(function(el) { el.textContent = c.code; });
-      const picker = document.getElementById('currencySelect');
-      if (picker && picker.value !== c.code) picker.value = c.code;
-    }
-
-    function loadCurrencyOptions() {
-      google.script.run
-        .withSuccessHandler(function(state) {
-          if (!state || !state.success) return;
-          const picker = document.getElementById('currencySelect');
-          picker.innerHTML = '';
-          state.currencies.forEach(function(c) {
-            const option = document.createElement('option');
-            option.value = c.code;
-            option.textContent = c.code + ' — ' + c.name + (c.type === 'crypto' ? ' (crypto)' : '');
-            picker.appendChild(option);
-          });
-          applyCurrency(state.selected);
-          document.getElementById('currencyNote').textContent = state.rateNote;
-        })
-        .withFailureHandler(function(error) { console.error(error); })
-        .getCurrencyState();
-    }
-
-    function saveCurrency() {
-      const code = document.getElementById('currencySelect').value;
-
-      google.script.run
-        .withSuccessHandler(function(result) {
-          if (!result || !result.success) {
-            showNotification('Could not set the currency: ' + ((result && result.error) || 'unknown error'), 'error');
-            return;
-          }
-          applyCurrency(result.currency);
-          showNotification(result.message, 'success');
-          loadBudgetWiseData();
-        })
-        .withFailureHandler(function(error) {
-          showNotification('Could not set the currency: ' + error, 'error');
-        })
-        .setDocumentCurrency(code);
-    }
 
     // Load all BudgetWise data
     function loadBudgetWiseData() {
+      setRefreshing(true);
       google.script.run
         .withSuccessHandler(function(data) {
+          setRefreshing(false);
+          if (!data) {
+            showStatus('BudgetWise could not read your data. Click Refresh to try again.', 'error');
+            return;
+          }
           budgetWiseData = data;
           updateInterface();
         })
         .withFailureHandler(function(error) {
-          console.error('Error loading BudgetWise data:', error);
-          showError('Failed to load BudgetWise data');
+          setRefreshing(false);
+          renderLoadError(error);
         })
         .getBudgetWiseData();
     }
 
+    function refreshData() {
+      loadBudgetWiseData();
+    }
+
     // Update interface with loaded data
     function updateInterface() {
-      if (budgetWiseData.currency) applyCurrency(budgetWiseData.currency);
+      document.getElementById('setupPanel').classList.toggle('hidden', !budgetWiseData.needsSetup);
+      document.getElementById('monthLabel').textContent = 'Totals for ' + budgetWiseData.monthLabel;
       updateSummaryCards();
       updateBudgetsList();
       updateTransactionsList();
       updateMonthlyStats();
-      updateCategoryDropdowns();
-      updateFrequencyDropdown();
       updateRecurringList();
       updateGoalsList();
-    }
-
-    // Recurring transactions
-    function updateFrequencyDropdown() {
-      const frequencies = budgetWiseData.frequencies || [];
-      if (!frequencies.length) return;
-
-      const select = document.getElementById('recurringFrequency');
-      const chosen = select.value;
-      select.innerHTML = '';
-      frequencies.forEach(function(frequency) {
-        const option = document.createElement('option');
-        option.value = frequency.id;
-        option.textContent = frequency.label;
-        select.appendChild(option);
-      });
-      select.value = chosen || 'monthly';
-    }
-
-    function updateRecurringList() {
-      const recurring = budgetWiseData.recurring || [];
-      const container = document.getElementById('recurringList');
-      const button = document.getElementById('generateRecurringBtn');
-
-      if (recurring.length === 0) {
-        container.innerHTML = `
-          <div class="empty-state">
-            <i class="fas fa-repeat"></i>
-            <h3>No recurring transactions</h3>
-            <p>Define rent, salary or a subscription once and generate each occurrence when it falls due.</p>
-          </div>
-        `;
-        button.disabled = true;
-        return;
-      }
-
-      const due = budgetWiseData.recurringDue || 0;
-      button.disabled = due === 0;
-      button.innerHTML = due === 0
-        ? '<i class="fas fa-check"></i> Nothing due'
-        : '<i class="fas fa-play"></i> Generate ' + due + ' due definition' + (due === 1 ? '' : 's');
-
-      let html = '';
-      recurring.forEach(function(item) {
-        const amount = parseFloat(item.amount) || 0;
-        html += `
-          <div class="budget-item">
-            <div class="budget-icon">
-              <i class="fas fa-${item.type === 'income' ? 'arrow-up' : 'arrow-down'}"></i>
-            </div>
-            <div class="budget-info">
-              <div class="budget-category">${escapeHtml(item.description)}</div>
-              <div class="budget-amounts">
-                ${escapeHtml(formatCurrency(amount))} • ${escapeHtml(frequencyLabel(item.frequency))} • ${escapeHtml(item.category)}
-              </div>
-              <div class="progress-text">
-                ${item.active ? '' : 'Paused • '}Next ${escapeHtml(shortDate(item.nextDate))}${item.due && item.active ? ' • due now' : ''}
-              </div>
-            </div>
-          </div>
-        `;
-      });
-
-      container.innerHTML = html;
-    }
-
-    function frequencyLabel(id) {
-      const frequencies = budgetWiseData.frequencies || [];
-      for (let i = 0; i < frequencies.length; i++) {
-        if (frequencies[i].id === id) return frequencies[i].label;
-      }
-      return id;
-    }
-
-    function shortDate(value) {
-      if (!value) return 'not set';
-      const date = new Date(value);
-      if (isNaN(date.getTime())) return String(value);
-      return date.getFullYear() + '-' +
-        ('0' + (date.getMonth() + 1)).slice(-2) + '-' +
-        ('0' + date.getDate()).slice(-2);
-    }
-
-    function showAddRecurring() {
-      showModal('addRecurringModal');
-    }
-
-    function generateRecurring() {
-      const button = document.getElementById('generateRecurringBtn');
-      button.disabled = true;
-      document.getElementById('recurringResult').textContent = 'Checking what is due...';
-
-      google.script.run
-        .withSuccessHandler(function(result) {
-          if (!result || !result.success) {
-            document.getElementById('recurringResult').textContent =
-              'Could not generate: ' + ((result && result.error) || 'unknown error');
-            button.disabled = false;
-            return;
-          }
-          document.getElementById('recurringResult').textContent = result.message;
-          loadBudgetWiseData();
-        })
-        .withFailureHandler(function(error) {
-          document.getElementById('recurringResult').textContent = 'Could not generate: ' + error;
-          button.disabled = false;
-        })
-        .materializeDueRecurring();
-    }
-
-    // Savings goals
-    function updateGoalsList() {
-      const goals = budgetWiseData.goals || [];
-      const container = document.getElementById('goalsList');
-
-      if (goals.length === 0) {
-        container.innerHTML = `
-          <div class="empty-state">
-            <i class="fas fa-piggy-bank"></i>
-            <h3>No savings goals</h3>
-            <p>Set a target and a date; progress is counted from your real transactions.</p>
-          </div>
-        `;
-        return;
-      }
-
-      let html = '';
-      goals.forEach(function(goal) {
-        const percent = Math.round(goal.percent || 0);
-        let progressClass = '';
-        if (goal.achieved) progressClass = '';
-        else if (goal.overdue) progressClass = 'danger';
-        else if (percent < 25) progressClass = 'warning';
-
-        const pace = goal.achieved
-          ? 'Target reached'
-          : (goal.requiredPerMonth === null || goal.requiredPerMonth === undefined
-              ? (goal.overdue ? 'Target date has passed' : 'No time left to measure a monthly pace')
-              : escapeHtml(formatCurrency(goal.requiredPerMonth)) + ' a month to finish on time');
-
-        html += `
-          <div class="budget-item">
-            <div class="budget-icon">
-              <i class="fas fa-bullseye"></i>
-            </div>
-            <div class="budget-info">
-              <div class="budget-category">${escapeHtml(goal.name)}</div>
-              <div class="budget-amounts">
-                ${escapeHtml(formatCurrency(goal.saved))} of ${escapeHtml(formatCurrency(goal.targetAmount))} • ${escapeHtml(formatCurrency(goal.remaining))} to go
-              </div>
-              <div class="budget-progress">
-                <div class="progress-bar">
-                  <div class="progress-fill ${progressClass}" style="width: ${Math.min(percent, 100)}%"></div>
-                </div>
-                <div class="progress-text">${percent}% • by ${escapeHtml(shortDate(goal.targetDate))}</div>
-              </div>
-              <div class="progress-text">${pace}</div>
-              <div class="progress-text">${escapeHtml(goal.note)}</div>
-            </div>
-          </div>
-        `;
-      });
-
-      container.innerHTML = html;
-    }
-
-    function showAddGoal() {
-      showModal('addGoalModal');
+      updateFrequencyOptions();
+      updateCategoryOptions();
+      updateBudgetCategoryOptions();
+      updateRecurringCategories();
+      updateGoalCategories();
+      applyCurrency(budgetWiseData.currency);
+      const account = document.getElementById('transactionAccount');
+      if (!account.value) account.value = budgetWiseData.settings.defaultAccount;
+      const period = document.getElementById('budgetPeriod');
+      if (!period.dataset.touched) period.value = budgetWiseData.settings.budgetPeriod;
     }
 
     // Update summary cards
     function updateSummaryCards() {
-      const summary = budgetWiseData.summary || {};
-      
-      document.getElementById('totalIncome').textContent = formatCurrency(summary.totalIncome || 0);
-      document.getElementById('totalExpenses').textContent = formatCurrency(summary.totalExpenses || 0);
-      document.getElementById('netAmount').textContent = formatCurrency(summary.netAmount || 0);
-      document.getElementById('savingsRate').textContent = Math.round(summary.savingsRate || 0) + '%';
-      
-      // Update colors based on values
-      const netElement = document.getElementById('netAmount');
-      if (summary.netAmount > 0) {
-        netElement.className = 'card-value positive';
-      } else if (summary.netAmount < 0) {
-        netElement.className = 'card-value negative';
-      } else {
-        netElement.className = 'card-value neutral';
-      }
+      const summary = budgetWiseData.summary;
+      document.getElementById('totalIncome').textContent = formatCurrency(summary.totalIncome);
+      document.getElementById('totalExpenses').textContent = formatCurrency(summary.totalExpenses);
+      const net = document.getElementById('netAmount');
+      net.textContent = formatCurrency(summary.netAmount);
+      net.className = 'card-value ' + (summary.netAmount > 0 ? 'positive' : summary.netAmount < 0 ? 'negative' : 'neutral');
+      document.getElementById('savingsRate').textContent = summary.totalIncome > 0 ? summary.savingsRate + '%' : '-';
     }
 
     // Update budgets list
     function updateBudgetsList() {
-      const budgets = budgetWiseData.budgets || [];
-      const budgetsList = document.getElementById('budgetsList');
-      
-      if (budgets.length === 0) {
-        budgetsList.innerHTML = `
-          <div class="empty-state">
-            <i class="fas fa-bullseye"></i>
-            <h3>No budgets set</h3>
-            <p>Create your first budget to start tracking your spending limits.</p>
-            <button class="btn" onclick="showCreateBudget()" style="margin-top: 15px;">
-              <i class="fas fa-plus"></i> Create Budget
-            </button>
-          </div>
-        `;
+      const budgets = budgetWiseData.budgets;
+      const list = document.getElementById('budgetsList');
+      if (!budgets.length) {
+        list.innerHTML =
+          '<div class="empty-state">' +
+            '<h3>No budgets set</h3>' +
+            '<p>Create a budget to track spending against a limit.</p>' +
+            '<button class="btn" onclick="showCreateBudget()" style="margin-top: 10px;">Create budget</button>' +
+          '</div>';
         return;
       }
-
-      let html = '';
-      budgets.forEach(function(budget) {
-        const spent = parseFloat(budget.spent_amount) || 0;
-        const budgeted = parseFloat(budget.budgeted_amount) || 0;
-        const remaining = budgeted - spent;
-        const percentage = budgeted > 0 ? Math.round((spent / budgeted) * 100) : 0;
-        
-        let progressClass = '';
-        if (percentage >= 90) progressClass = 'danger';
-        else if (percentage >= 70) progressClass = 'warning';
-        
-        html += `
-          <div class="budget-item">
-            <div class="budget-icon">
-              <i class="fas fa-chart-pie"></i>
-            </div>
-            <div class="budget-info">
-              <div class="budget-category">${escapeHtml(budget.category)}</div>
-              <div class="budget-amounts">
-                ${formatCurrency(spent)} of ${formatCurrency(budgeted)} • ${formatCurrency(remaining)} remaining
-              </div>
-              <div class="budget-progress">
-                <div class="progress-bar">
-                  <div class="progress-fill ${progressClass}" style="width: ${Math.min(percentage, 100)}%"></div>
-                </div>
-                <div class="progress-text">${percentage}% used</div>
-              </div>
-            </div>
-          </div>
-        `;
-      });
-      
-      budgetsList.innerHTML = html;
+      list.innerHTML = budgets.map(function(budget) {
+        const progressClass = budget.status === 'Over budget' ? 'danger' : budget.status === 'Near limit' ? 'warning' : '';
+        const remaining = budget.remaining >= 0
+          ? formatCurrency(budget.remaining) + ' left'
+          : formatCurrency(-budget.remaining) + ' over';
+        return '<div class="budget-item" title="' + escapeHtml(budget.period + ' budget, ' + budget.periodLabel) + '">' +
+          '<span class="color-dot" style="background: ' + escapeHtml(safeColor(budget.color)) + ';"></span>' +
+          '<div class="budget-info">' +
+            '<div class="budget-top">' +
+              '<div class="budget-category">' + escapeHtml(budget.category) + '</div>' +
+              '<span class="badge ' + progressClass + '">' + budget.percentUsed + '%</span>' +
+            '</div>' +
+            '<div class="budget-amounts">' + escapeHtml(formatCurrency(budget.spent) + ' of ' + formatCurrency(budget.budgeted) + ' ' + budget.period + ' - ' + remaining) + '</div>' +
+            '<div class="budget-progress"><div class="progress-bar"><div class="progress-fill ' + progressClass + '" style="width: ' + Math.min(Math.max(budget.percentUsed, 0), 100) + '%"></div></div></div>' +
+          '</div>' +
+        '</div>';
+      }).join('');
     }
 
     // Update transactions list
     function updateTransactionsList() {
-      const transactions = budgetWiseData.recentTransactions || [];
-      const transactionsList = document.getElementById('transactionsList');
-      
-      if (transactions.length === 0) {
-        transactionsList.innerHTML = `
-          <div class="empty-state">
-            <i class="fas fa-receipt"></i>
-            <h3>No transactions yet</h3>
-            <p>Start tracking your finances by adding your first transaction.</p>
-            <button class="btn" onclick="showAddTransaction()" style="margin-top: 15px;">
-              <i class="fas fa-plus"></i> Add Transaction
-            </button>
-          </div>
-        `;
+      const transactions = budgetWiseData.recentTransactions;
+      const list = document.getElementById('transactionsList');
+      if (!transactions.length) {
+        list.innerHTML =
+          '<div class="empty-state">' +
+            '<h3>No transactions yet</h3>' +
+            '<p>Add your first transaction or import a CSV file from your bank.</p>' +
+            '<button class="btn" onclick="showAddTransaction()" style="margin-top: 10px;">Add a transaction</button>' +
+          '</div>';
         return;
       }
-
-      let html = '';
-      transactions.forEach(function(transaction) {
-        const amount = parseFloat(transaction.amount) || 0;
-        const type = transaction.type || 'expense';
-        const date = new Date(transaction.date).toLocaleDateString();
-        
-        html += `
-          <div class="transaction-item">
-            <div class="transaction-icon ${type}">
-              <i class="fas fa-${type === 'income' ? 'arrow-up' : 'arrow-down'}"></i>
-            </div>
-            <div class="transaction-info">
-              <div class="transaction-description">${escapeHtml(transaction.description)}</div>
-              <div class="transaction-details">
-                ${escapeHtml(transaction.category)} • ${date} • ${escapeHtml(transaction.account)}
-              </div>
-            </div>
-            <div class="transaction-amount ${type}">
-              ${type === 'income' ? '+' : '-'}${formatCurrency(Math.abs(amount))}
-            </div>
-          </div>
-        `;
-      });
-      
-      transactionsList.innerHTML = html;
+      list.innerHTML = transactions.map(function(transaction) {
+        const moneyIn = transaction.flow >= 0;
+        return '<div class="transaction-item">' +
+          '<div class="transaction-icon ' + (moneyIn ? 'in' : 'out') + '" aria-hidden="true">' + (moneyIn ? '+' : '&minus;') + '</div>' +
+          '<div class="transaction-info">' +
+            '<div class="transaction-description">' + escapeHtml(transaction.description) + '</div>' +
+            '<div class="transaction-details">' + escapeHtml(transaction.category + ' - ' + transaction.dateLabel + (transaction.account ? ' - ' + transaction.account : '')) + '</div>' +
+          '</div>' +
+          '<div class="transaction-amount ' + (moneyIn ? 'amount-income' : 'amount-expense') + '">' +
+            (moneyIn ? '+' : '&minus;') + escapeHtml(formatCurrency(Math.abs(transaction.flow))) +
+          '</div>' +
+        '</div>';
+      }).join('');
     }
 
     // Update monthly stats
     function updateMonthlyStats() {
-      const summary = budgetWiseData.summary || {};
-      const transactions = budgetWiseData.recentTransactions || [];
-      
-      document.getElementById('monthlyTransactions').textContent = summary.transactionCount || 0;
+      const summary = budgetWiseData.summary;
+      document.getElementById('monthlyTransactions').textContent = summary.transactionCount;
       document.getElementById('topCategory').textContent = summary.topExpenseCategory || '-';
-      
-      const avgAmount = transactions.length > 0 ? 
-        (summary.totalExpenses / transactions.length) : 0;
-      document.getElementById('avgTransaction').textContent = formatCurrency(avgAmount);
+      document.getElementById('avgTransaction').textContent = summary.expenseCount ? formatCurrency(summary.averageExpense) : '-';
     }
 
-    // Update category dropdowns
-    function updateCategoryDropdowns() {
-      const categories = budgetWiseData.categories || [];
-      
-      // Update transaction category dropdown
-      const transactionCategorySelect = document.getElementById('transactionCategory');
-      transactionCategorySelect.innerHTML = '<option value="">Select category...</option>';
-      
-      categories.forEach(function(category) {
-        const option = document.createElement('option');
-        option.value = category.name;
-        option.textContent = category.name;
-        transactionCategorySelect.appendChild(option);
-      });
-      
-      // Update budget category dropdown (expenses only)
-      const budgetCategorySelect = document.getElementById('budgetCategory');
-      budgetCategorySelect.innerHTML = '<option value="">Select category...</option>';
-
-      categories.filter(cat => cat.type === 'expense').forEach(function(category) {
-        const option = document.createElement('option');
-        option.value = category.name;
-        option.textContent = category.name;
-        budgetCategorySelect.appendChild(option);
-      });
-
-      // Recurring definitions can be income or expense; goals track one category.
-      fillCategorySelect('recurringCategory', categories);
-      fillCategorySelect('goalCategory', categories);
+    // Category dropdown for the transaction form, filtered by the selected type
+    function updateCategoryOptions() {
+      if (!budgetWiseData) return;
+      const type = document.getElementById('transactionType').value;
+      const matching = budgetWiseData.categories.filter(function(category) { return category.type === type; });
+      fillSelect(document.getElementById('transactionCategory'), (matching.length ? matching : budgetWiseData.categories).map(function(c) { return c.name; }));
     }
 
-    function fillCategorySelect(elementId, categories) {
-      const select = document.getElementById(elementId);
-      const chosen = select.value;
-      select.innerHTML = '<option value="">Select category...</option>';
+    function updateBudgetCategoryOptions() {
+      const expense = budgetWiseData.categories.filter(function(category) { return category.type === 'expense'; });
+      fillSelect(document.getElementById('budgetCategory'), expense.map(function(c) { return c.name; }));
+    }
 
-      categories.forEach(function(category) {
+    // Rebuilds a select and keeps the current choice when it is still available
+    function fillSelect(select, names) {
+      const previous = select.value;
+      select.innerHTML = '';
+      const placeholder = document.createElement('option');
+      placeholder.value = '';
+      placeholder.textContent = names.length ? 'Select...' : 'No categories: run Setup';
+      select.appendChild(placeholder);
+      names.forEach(function(name) {
         const option = document.createElement('option');
-        option.value = category.name;
-        option.textContent = category.name;
+        option.value = name;
+        option.textContent = name;
         select.appendChild(option);
       });
-
-      if (chosen) select.value = chosen;
+      if (names.indexOf(previous) >= 0) select.value = previous;
     }
 
     // Show add transaction modal
     function showAddTransaction() {
+      if (!document.getElementById('transactionDate').value) document.getElementById('transactionDate').value = today();
       showModal('addTransactionModal');
+      document.getElementById('transactionDescription').focus();
     }
 
     // Show create budget modal
     function showCreateBudget() {
       showModal('createBudgetModal');
+      document.getElementById('budgetCategory').focus();
     }
 
-    // Show dashboard
-    function showDashboard() {
-      google.script.run.showDashboard();
+    function openDashboard() {
+      runServerAction('dashboardButton', 'showDashboard');
+    }
+
+    function openImport() {
+      runServerAction('importButton', 'showImportTransactions');
+    }
+
+    // Opens one of the dialogs; the button is disabled until the dialog is open
+    function runServerAction(buttonId, functionName) {
+      const button = document.getElementById(buttonId);
+      button.disabled = true;
+      google.script.run
+        .withSuccessHandler(function() { button.disabled = false; })
+        .withFailureHandler(function(error) {
+          button.disabled = false;
+          showStatus(errorText(error), 'error');
+        })[functionName]();
+    }
+
+    function runSetup() {
+      const button = document.getElementById('setupButton');
+      button.disabled = true;
+      button.textContent = 'Setting up...';
+      google.script.run
+        .withSuccessHandler(function(data) {
+          button.disabled = false;
+          button.textContent = 'Set up BudgetWise';
+          if (!data) return loadBudgetWiseData();
+          budgetWiseData = data;
+          updateInterface();
+          showStatus(data.setupMessage, 'success', 9000);
+        })
+        .withFailureHandler(function(error) {
+          button.disabled = false;
+          button.textContent = 'Set up BudgetWise';
+          showStatus(errorText(error), 'error');
+        })
+        .initializeBudgetWise();
     }
 
     // Add transaction form submission
-    document.getElementById('addTransactionForm').addEventListener('submit', function(e) {
+    function submitTransaction(e) {
       e.preventDefault();
-      
       const transaction = {
         date: document.getElementById('transactionDate').value,
         description: document.getElementById('transactionDescription').value,
@@ -1457,64 +854,167 @@
         account: document.getElementById('transactionAccount').value,
         notes: document.getElementById('transactionNotes').value
       };
-
-      showLoading('Adding transaction...');
-      
+      const button = document.getElementById('saveTransactionButton');
+      button.disabled = true;
+      button.textContent = 'Saving...';
       google.script.run
         .withSuccessHandler(function(result) {
-          hideLoading();
-          if (result.success) {
-            closeModal('addTransactionModal');
-            document.getElementById('addTransactionForm').reset();
-            document.getElementById('transactionDate').valueAsDate = new Date();
-            loadBudgetWiseData(); // Refresh data
-            showNotification('Transaction added successfully!', 'success');
-          } else {
-            showNotification('Error: ' + result.error, 'error');
-          }
+          button.disabled = false;
+          button.textContent = 'Save transaction';
+          closeModal('addTransactionModal');
+          const form = document.getElementById('addTransactionForm');
+          const keepType = document.getElementById('transactionType').value;
+          const keepAccount = document.getElementById('transactionAccount').value;
+          form.reset();
+          document.getElementById('transactionType').value = keepType;
+          document.getElementById('transactionAccount').value = keepAccount;
+          document.getElementById('transactionDate').value = today();
+          showStatus(result && result.message ? result.message : 'Transaction added.', 'success');
+          loadBudgetWiseData();
         })
         .withFailureHandler(function(error) {
-          hideLoading();
-          showNotification('Error adding transaction: ' + error, 'error');
+          button.disabled = false;
+          button.textContent = 'Save transaction';
+          showStatus(errorText(error), 'error');
         })
         .addTransaction(transaction);
-    });
+    }
 
     // Create budget form submission
-    document.getElementById('createBudgetForm').addEventListener('submit', function(e) {
+    function submitBudget(e) {
       e.preventDefault();
-      
       const budget = {
         category: document.getElementById('budgetCategory').value,
         amount: document.getElementById('budgetAmount').value,
         period: document.getElementById('budgetPeriod').value
       };
-
-      showLoading('Creating budget...');
-      
+      const button = document.getElementById('saveBudgetButton');
+      button.disabled = true;
+      button.textContent = 'Saving...';
       google.script.run
         .withSuccessHandler(function(result) {
-          hideLoading();
-          if (result.success) {
-            closeModal('createBudgetModal');
-            document.getElementById('createBudgetForm').reset();
-            loadBudgetWiseData(); // Refresh data
-            showNotification('Budget created successfully!', 'success');
-          } else {
-            showNotification('Error: ' + result.error, 'error');
-          }
+          button.disabled = false;
+          button.textContent = 'Save budget';
+          closeModal('createBudgetModal');
+          document.getElementById('createBudgetForm').reset();
+          showStatus(result && result.message ? result.message : 'Budget created.', 'success');
+          loadBudgetWiseData();
         })
         .withFailureHandler(function(error) {
-          hideLoading();
-          showNotification('Error creating budget: ' + error, 'error');
+          button.disabled = false;
+          button.textContent = 'Save budget';
+          showStatus(errorText(error), 'error');
         })
         .createBudget(budget);
-    });
+    }
 
-    // Recurring definition form submission
-    document.getElementById('addRecurringForm').addEventListener('submit', function(e) {
+    // Currency: the code in form labels and the picker, kept in step with the server's choice
+    function applyCurrency(currency) {
+      if (!currency || !currency.code) return;
+      document.querySelectorAll('.currency-code').forEach(function(element) { element.textContent = currency.code; });
+      const picker = document.getElementById('currencySelect');
+      if (picker.querySelector('option[value="' + currency.code + '"]')) picker.value = currency.code;
+    }
+
+    function loadCurrencyOptions() {
+      google.script.run
+        .withSuccessHandler(function(state) {
+          if (!state || !state.success) return;
+          const picker = document.getElementById('currencySelect');
+          picker.innerHTML = '';
+          state.currencies.forEach(function(currency) {
+            const option = document.createElement('option');
+            option.value = currency.code;
+            option.textContent = currency.code + ' - ' + currency.name + (currency.type === 'crypto' ? ' (crypto)' : '');
+            picker.appendChild(option);
+          });
+          picker.value = state.selected.code;
+          document.getElementById('currencyNote').textContent = state.note;
+        })
+        .withFailureHandler(function(error) {
+          showStatus('Could not load the currency list: ' + errorText(error), 'error');
+        })
+        .getCurrencyState();
+    }
+
+    function saveCurrency() {
+      const button = document.getElementById('applyCurrencyButton');
+      button.disabled = true;
+      google.script.run
+        .withSuccessHandler(function(result) {
+          button.disabled = false;
+          showStatus(result.message, 'success', 7000);
+          loadBudgetWiseData();
+        })
+        .withFailureHandler(function(error) {
+          button.disabled = false;
+          showStatus(errorText(error), 'error');
+        })
+        .setDocumentCurrency(document.getElementById('currencySelect').value);
+    }
+
+    // Recurring transactions
+    function updateFrequencyOptions() {
+      const select = document.getElementById('recurringFrequency');
+      const chosen = select.value;
+      select.innerHTML = '';
+      budgetWiseData.frequencies.forEach(function(frequency) {
+        const option = document.createElement('option');
+        option.value = frequency.id;
+        option.textContent = frequency.label;
+        select.appendChild(option);
+      });
+      select.value = chosen || 'monthly';
+    }
+
+    function updateRecurringList() {
+      const recurring = budgetWiseData.recurring;
+      const list = document.getElementById('recurringList');
+      const button = document.getElementById('generateRecurringButton');
+      if (!recurring.length) {
+        list.innerHTML =
+          '<div class="empty-state">' +
+            '<h3>No recurring transactions</h3>' +
+            '<p>Define rent, salary or a subscription once and generate each occurrence when it falls due.</p>' +
+          '</div>';
+        button.disabled = true;
+        button.textContent = 'Nothing due';
+        return;
+      }
+      const due = budgetWiseData.recurringDue;
+      button.disabled = due === 0;
+      button.textContent = due === 0 ? 'Nothing due' : 'Generate ' + due + ' due definition' + (due === 1 ? '' : 's');
+      list.innerHTML = recurring.map(function(item) {
+        const moneyIn = item.type === 'income';
+        return '<div class="transaction-item">' +
+          '<div class="transaction-icon ' + (moneyIn ? 'in' : 'out') + '" aria-hidden="true">' + (moneyIn ? '+' : '&minus;') + '</div>' +
+          '<div class="transaction-info">' +
+            '<div class="transaction-description">' + escapeHtml(item.description) + '</div>' +
+            '<div class="transaction-details">' + escapeHtml(item.frequencyLabel + ' - ' + item.category) + '</div>' +
+            '<div class="transaction-details">' + escapeHtml((item.active ? '' : 'Paused - ') + 'Next ' + item.nextLabel + (item.due ? ' - due now' : '')) + '</div>' +
+          '</div>' +
+          '<div class="transaction-amount ' + (moneyIn ? 'amount-income' : 'amount-expense') + '">' + escapeHtml(formatCurrency(item.amount)) + '</div>' +
+        '</div>';
+      }).join('');
+    }
+
+    function updateRecurringCategories() {
+      if (!budgetWiseData) return;
+      const type = document.getElementById('recurringType').value;
+      const matching = budgetWiseData.categories.filter(function(category) { return category.type === type; });
+      fillSelect(document.getElementById('recurringCategory'), (matching.length ? matching : budgetWiseData.categories).map(function(c) { return c.name; }));
+    }
+
+    function showAddRecurring() {
+      const account = document.getElementById('recurringAccount');
+      if (!account.value) account.value = budgetWiseData ? budgetWiseData.settings.defaultAccount : '';
+      document.getElementById('recurringNextDate').value = today();
+      showModal('addRecurringModal');
+      document.getElementById('recurringDescription').focus();
+    }
+
+    function submitRecurring(e) {
       e.preventDefault();
-
       const definition = {
         description: document.getElementById('recurringDescription').value,
         amount: document.getElementById('recurringAmount').value,
@@ -1524,30 +1024,89 @@
         nextDate: document.getElementById('recurringNextDate').value,
         account: document.getElementById('recurringAccount').value
       };
-
+      const button = document.getElementById('saveRecurringButton');
+      button.disabled = true;
       google.script.run
         .withSuccessHandler(function(result) {
-          if (result.success) {
-            closeModal('addRecurringModal');
-            document.getElementById('addRecurringForm').reset();
-            document.getElementById('recurringNextDate').valueAsDate = new Date();
-            document.getElementById('recurringAccount').value = 'Primary';
-            loadBudgetWiseData();
-            showNotification(result.message, 'success');
-          } else {
-            showNotification('Error: ' + result.error, 'error');
-          }
+          button.disabled = false;
+          closeModal('addRecurringModal');
+          document.getElementById('addRecurringForm').reset();
+          document.getElementById('recurringNextDate').value = today();
+          showStatus(result.message, 'success', 7000);
+          loadBudgetWiseData();
         })
         .withFailureHandler(function(error) {
-          showNotification('Error saving recurring transaction: ' + error, 'error');
+          button.disabled = false;
+          showStatus(errorText(error), 'error');
         })
         .addRecurringTransaction(definition);
-    });
+    }
 
-    // Savings goal form submission
-    document.getElementById('addGoalForm').addEventListener('submit', function(e) {
+    function generateRecurring() {
+      const button = document.getElementById('generateRecurringButton');
+      const result = document.getElementById('recurringResult');
+      button.disabled = true;
+      result.textContent = 'Checking what is due...';
+      google.script.run
+        .withSuccessHandler(function(outcome) {
+          result.textContent = outcome.message;
+          loadBudgetWiseData();
+        })
+        .withFailureHandler(function(error) {
+          result.textContent = 'Could not generate: ' + errorText(error);
+          button.disabled = false;
+        })
+        .materializeDueRecurring();
+    }
+
+    // Savings goals
+    function updateGoalsList() {
+      const goals = budgetWiseData.goals;
+      const list = document.getElementById('goalsList');
+      if (!goals.length) {
+        list.innerHTML =
+          '<div class="empty-state">' +
+            '<h3>No savings goals</h3>' +
+            '<p>Set a target and a date; progress is counted from your real transactions.</p>' +
+          '</div>';
+        return;
+      }
+      list.innerHTML = goals.map(function(goal) {
+        const percent = Math.round(goal.percent);
+        const progressClass = goal.achieved ? '' : goal.overdue ? 'danger' : percent < 25 ? 'warning' : '';
+        const pace = goal.achieved
+          ? 'Target reached'
+          : goal.requiredPerMonth === null
+            ? (goal.overdue ? 'Target date has passed' : 'No time left to measure a monthly pace')
+            : formatCurrency(goal.requiredPerMonth) + ' a month to finish on time';
+        return '<div class="budget-item">' +
+          '<div class="budget-info">' +
+            '<div class="budget-top">' +
+              '<div class="budget-category">' + escapeHtml(goal.name) + '</div>' +
+              '<span class="badge ' + progressClass + '">' + percent + '%</span>' +
+            '</div>' +
+            '<div class="budget-amounts">' + escapeHtml(formatCurrency(goal.saved) + ' of ' + formatCurrency(goal.targetAmount) + ' - ' + formatCurrency(goal.remaining) + ' to go') + '</div>' +
+            '<div class="budget-progress"><div class="progress-bar"><div class="progress-fill ' + progressClass + '" style="width: ' + Math.min(Math.max(percent, 0), 100) + '%"></div></div></div>' +
+            '<div class="budget-amounts">' + escapeHtml('By ' + goal.targetLabel + ' - ' + pace) + '</div>' +
+            '<div class="budget-amounts">' + escapeHtml(goal.note) + '</div>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+    }
+
+    function updateGoalCategories() {
+      if (!budgetWiseData) return;
+      fillSelect(document.getElementById('goalCategory'), budgetWiseData.categories.map(function(c) { return c.name; }));
+    }
+
+    function showAddGoal() {
+      document.getElementById('goalStartDate').value = today();
+      showModal('addGoalModal');
+      document.getElementById('goalName').focus();
+    }
+
+    function submitGoal(e) {
       e.preventDefault();
-
       const goal = {
         name: document.getElementById('goalName').value,
         targetAmount: document.getElementById('goalAmount').value,
@@ -1555,81 +1114,34 @@
         category: document.getElementById('goalCategory').value,
         startDate: document.getElementById('goalStartDate').value
       };
-
+      const button = document.getElementById('saveGoalButton');
+      button.disabled = true;
       google.script.run
         .withSuccessHandler(function(result) {
-          if (result.success) {
-            closeModal('addGoalModal');
-            document.getElementById('addGoalForm').reset();
-            document.getElementById('goalStartDate').valueAsDate = new Date();
-            loadBudgetWiseData();
-            showNotification(result.message, 'success');
-          } else {
-            showNotification('Error: ' + result.error, 'error');
-          }
+          button.disabled = false;
+          closeModal('addGoalModal');
+          document.getElementById('addGoalForm').reset();
+          document.getElementById('goalStartDate').value = today();
+          showStatus(result.message, 'success');
+          loadBudgetWiseData();
         })
         .withFailureHandler(function(error) {
-          showNotification('Error saving goal: ' + error, 'error');
+          button.disabled = false;
+          showStatus(errorText(error), 'error');
         })
         .addSavingsGoal(goal);
-    });
-
-    // Refresh functions
-    function refreshBudgets() {
-      loadBudgetWiseData();
     }
 
-    function refreshTransactions() {
-      loadBudgetWiseData();
+    function renderLoadError(error) {
+      const message = '<div class="alert alert-error">' + escapeHtml('Could not load BudgetWise data: ' + errorText(error)) + '</div>';
+      document.getElementById('budgetsList').innerHTML = message;
+      document.getElementById('transactionsList').innerHTML = '';
+      document.getElementById('monthLabel').textContent = '';
+      showStatus(errorText(error), 'error');
     }
 
-    // Import transactions
-    function importTransactions() {
-      const input = document.createElement('input');
-      input.type = 'file';
-      input.accept = '.csv';
-      input.onchange = function(e) {
-        const file = e.target.files[0];
-        if (file) {
-          const reader = new FileReader();
-          reader.onload = function(e) {
-            const csvData = e.target.result;
-            // Show import configuration modal or process directly
-            processCSVImport(csvData);
-          };
-          reader.readAsText(file);
-        }
-      };
-      input.click();
-    }
-
-    function processCSVImport(csvData) {
-      // Simple CSV import - in production, you'd want a configuration modal
-      const mapping = {
-        dateColumn: 0,
-        descriptionColumn: 1,
-        amountColumn: 2,
-        categoryColumn: 3,
-        typeColumn: 4
-      };
-
-      showLoading('Importing transactions...');
-      
-      google.script.run
-        .withSuccessHandler(function(result) {
-          hideLoading();
-          if (result.success) {
-            loadBudgetWiseData();
-            showNotification(result.message, 'success');
-          } else {
-            showNotification('Import error: ' + result.error, 'error');
-          }
-        })
-        .withFailureHandler(function(error) {
-          hideLoading();
-          showNotification('Import failed: ' + error, 'error');
-        })
-        .importTransactions(csvData, mapping);
+    function setRefreshing(isRefreshing) {
+      document.getElementById('refreshing').textContent = isRefreshing ? 'Updating...' : '';
     }
 
     // Modal functions
@@ -1642,49 +1154,60 @@
     }
 
     // Utility functions
-
-    // Same rules as formatMoney() in Currency.gs, so a figure reads the same in
-    // the sidebar as it does in the sheet.
     function formatCurrency(amount) {
-      const value = Number(amount);
-      if (!isFinite(value)) return '—';
-      const parts = value.toFixed(currency.decimals).split('.');
-      parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-      return currency.symbol + parts.join('.');
+      return formatMoney(amount, budgetWiseData ? budgetWiseData.currency : null);
     }
 
-    function escapeHtml(text) {
-      return String(text == null ? '' : text).replace(/[&<>"']/g, function(c) {
-        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
-      });
+    function escapeHtml(value) {
+      return String(value === null || value === undefined ? '' : value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
     }
 
-    function showLoading(message) {
-      console.log(message); // Simple implementation
+    function safeColor(color) {
+      return /^#[0-9a-f]{6}$/i.test(color || '') ? color : '#43a047';
     }
 
-    function hideLoading() {
-      // Hide loading indicator
+    // Today in the spreadsheet's time zone (from the server), or the browser's date before data loads
+    function today() {
+      return budgetWiseData && budgetWiseData.today ? budgetWiseData.today : localToday();
     }
 
-    function showNotification(message, type) {
-      alert(message); // Simple implementation - could be enhanced
+    function localToday() {
+      const now = new Date();
+      const pad = function(n) { return (n < 10 ? '0' : '') + n; };
+      return now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate());
     }
 
-    function showError(message) {
-      console.error(message);
-      alert('Error: ' + message);
+    function errorText(error) {
+      return error && error.message ? error.message : String(error);
+    }
+
+    function showStatus(message, type, duration) {
+      clearTimeout(statusTimer);
+      const status = document.getElementById('status');
+      document.getElementById('statusText').textContent = message;
+      status.className = 'status ' + (type || 'info');
+      if (type !== 'error') statusTimer = setTimeout(hideStatus, duration || 4000);
+    }
+
+    function hideStatus() {
+      document.getElementById('status').className = 'status hidden';
     }
 
     // Close modal when clicking outside
     window.onclick = function(event) {
-      const modals = document.querySelectorAll('.modal');
-      modals.forEach(function(modal) {
-        if (event.target === modal) {
-          modal.style.display = 'none';
-        }
+      document.querySelectorAll('.modal').forEach(function(modal) {
+        if (event.target === modal) modal.style.display = 'none';
       });
     };
+
+    document.addEventListener('change', function(event) {
+      if (event.target && event.target.id === 'budgetPeriod') event.target.dataset.touched = 'true';
+    });
   </script>
 </body>
 </html>

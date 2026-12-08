@@ -4,12 +4,11 @@
   <base target="_top">
   <meta charset="utf-8">
   <title>Create Budget</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
 
     body {
-      font-family: 'Inter', sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
       font-size: 14px;
       color: #333;
       background: #f8f9fa;
@@ -105,7 +104,7 @@
 
     <div class="form-row">
       <div class="form-group">
-        <label class="form-label" for="budgetAmount">Budget Amount (document currency)</label>
+        <label class="form-label" for="budgetAmount">Budget Amount (<span id="currencyCode"></span>)</label>
         <input type="number" class="form-control" id="budgetAmount" placeholder="500.00" step="0.01" min="0" required>
       </div>
       <div class="form-group">
@@ -113,6 +112,7 @@
         <select class="form-control" id="budgetPeriod">
           <option value="monthly">Monthly</option>
           <option value="weekly">Weekly</option>
+          <option value="quarterly">Quarterly</option>
           <option value="yearly">Yearly</option>
         </select>
       </div>
@@ -127,19 +127,25 @@
   <script>
     function escapeHtml(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function(c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 
-    document.addEventListener('DOMContentLoaded', loadCategories);
+    var defaultPeriod = 'monthly';
+
+    document.addEventListener('DOMContentLoaded', loadDefaults);
 
     function showAlert(message, type) {
       var container = document.getElementById('alertContainer');
       container.innerHTML = '<div class="alert alert-' + type + '">' + escapeHtml(message) + '</div>';
     }
 
-    function loadCategories() {
+    function loadDefaults() {
       google.script.run
-        .withSuccessHandler(function(categories) {
+        .withSuccessHandler(function(defaults) {
+          document.getElementById('currencyCode').textContent = defaults.currency.code;
+          defaultPeriod = defaults.budgetPeriod;
+          document.getElementById('budgetPeriod').value = defaultPeriod;
           var select = document.getElementById('budgetCategory');
-          select.innerHTML = '<option value="">Select category...</option>';
-          (categories || []).filter(function(cat) { return cat.type === 'expense'; }).forEach(function(category) {
+          var expense = (defaults.categories || []).filter(function(cat) { return cat.type === 'expense'; });
+          select.innerHTML = '<option value="">' + (expense.length ? 'Select category...' : 'No categories: run Setup BudgetWise') + '</option>';
+          expense.forEach(function(category) {
             var option = document.createElement('option');
             option.value = category.name;
             option.textContent = category.name;
@@ -147,9 +153,9 @@
           });
         })
         .withFailureHandler(function(error) {
-          showAlert('Could not load categories: ' + error.message, 'error');
+          showAlert('Could not load the form: ' + error.message, 'error');
         })
-        .getCategories();
+        .getFormDefaults();
     }
 
     document.getElementById('createBudgetForm').addEventListener('submit', function(e) {
@@ -168,8 +174,9 @@
         .withSuccessHandler(function(result) {
           btn.disabled = false;
           if (result.success) {
-            showAlert('Budget created.', 'success');
+            showAlert(result.message || 'Budget created.', 'success');
             document.getElementById('createBudgetForm').reset();
+            document.getElementById('budgetPeriod').value = defaultPeriod;
           } else {
             showAlert('Error: ' + result.error, 'error');
           }

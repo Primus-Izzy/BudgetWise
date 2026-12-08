@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <title>Export Data</title>
+  <?!= include('Styles'); ?>
+  <style>
+    body {
+      padding: 4px 4px 56px;
+    }
+  </style>
+</head>
+<body>
+  <div class="section">
+    <div class="section-header"><div class="section-title">Export as CSV</div></div>
+    <div class="section-content">
+      <p class="help-text" style="margin: 0 0 12px;">Download your BudgetWise data as a CSV file for another budgeting tool, your accountant or a backup. The file is created in your browser; nothing is sent anywhere else.</p>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" for="dataset">Data</label>
+          <select class="form-control" id="dataset" onchange="updateForm()">
+            <option value="transactions">Transactions</option>
+            <option value="budgets">Budgets (current period)</option>
+            <option value="summary">Monthly summary</option>
+          </select>
+        </div>
+        <div class="form-group" id="periodGroup">
+          <label class="form-label" for="period">Dates</label>
+          <select class="form-control" id="period" onchange="updateForm()">
+            <option value="thisMonth">This month</option>
+            <option value="lastMonth">Last month</option>
+            <option value="thisYear">This year</option>
+            <option value="last12">Last 12 months</option>
+            <option value="all">All dates</option>
+            <option value="custom">Custom range</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row hidden" id="customRange">
+        <div class="form-group">
+          <label class="form-label" for="fromDate">From</label>
+          <input type="date" class="form-control" id="fromDate">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="toDate">To</label>
+          <input type="date" class="form-control" id="toDate">
+        </div>
+      </div>
+      <div class="button-row" style="margin-top: 0;">
+        <button class="btn" id="downloadButton" onclick="downloadCsv()">Download CSV</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="section hidden" id="resultSection">
+    <div class="section-header">
+      <div class="section-title" id="resultTitle">CSV</div>
+      <button class="btn btn-outline btn-small" id="copyButton" onclick="copyCsv()">Copy to clipboard</button>
+    </div>
+    <div class="section-content">
+      <p class="help-text" id="resultInfo" style="margin: 0 0 8px;"></p>
+      <label class="sr-only" for="csvOutput">CSV contents</label>
+      <textarea class="form-control" id="csvOutput" rows="9" wrap="off" readonly></textarea>
+    </div>
+  </div>
+
+  <div id="status" class="status hidden" role="status" aria-live="polite">
+    <span id="statusText"></span>
+    <button class="status-close" onclick="hideStatus()" aria-label="Dismiss">&times;</button>
+  </div>
+
+  <script>
+    let lastExport = null;
+    let statusTimer = null;
+
+    function updateForm() {
+      const isTransactions = document.getElementById('dataset').value === 'transactions';
+      document.getElementById('periodGroup').classList.toggle('hidden', !isTransactions);
+      document.getElementById('customRange').classList.toggle('hidden', !isTransactions || document.getElementById('period').value !== 'custom');
+    }
+
+    function downloadCsv() {
+      const options = {
+        dataset: document.getElementById('dataset').value,
+        period: document.getElementById('period').value,
+        from: document.getElementById('fromDate').value,
+        to: document.getElementById('toDate').value
+      };
+      const button = document.getElementById('downloadButton');
+      button.disabled = true;
+      button.textContent = 'Preparing...';
+      google.script.run
+        .withSuccessHandler(function(result) {
+          button.disabled = false;
+          button.textContent = 'Download CSV';
+          if (!result) {
+            showStatus('The export could not be created. Try again.', 'error');
+            return;
+          }
+          lastExport = result;
+          showResult(result);
+          saveFile(result);
+        })
+        .withFailureHandler(function(error) {
+          button.disabled = false;
+          button.textContent = 'Download CSV';
+          showStatus(errorText(error), 'error');
+        })
+        .getExportCsv(options);
+    }
+
+    function showResult(result) {
+      document.getElementById('resultSection').classList.remove('hidden');
+      document.getElementById('resultTitle').textContent = result.fileName;
+      document.getElementById('resultInfo').textContent = result.description + ': ' + result.rowCount + ' row' + (result.rowCount === 1 ? '' : 's') +
+        '. If your browser blocks the download, copy the text below into a file ending in .csv.';
+      document.getElementById('csvOutput').value = result.csv;
+    }
+
+    // Starts a browser download of the CSV text (UTF-8 with a byte order mark so Excel reads accents correctly)
+    function saveFile(result) {
+      try {
+        const blob = new Blob(['﻿' + result.csv], { type: 'text/csv;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = result.fileName;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(function() { URL.revokeObjectURL(url); }, 10000);
+        showStatus('Downloading ' + result.fileName + ' (' + result.rowCount + ' rows).', 'success');
+      } catch (e) {
+        showStatus('Your browser blocked the download. Use "Copy to clipboard" instead.', 'error');
+      }
+    }
+
+    function copyCsv() {
+      if (!lastExport) return;
+      const output = document.getElementById('csvOutput');
+      output.focus();
+      output.select();
+      const done = function() { showStatus('Copied the CSV text.', 'success'); };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(lastExport.csv).then(done, function() {
+          fallbackCopy(done);
+        });
+      } else {
+        fallbackCopy(done);
+      }
+    }
+
+    function fallbackCopy(done) {
+      try {
+        if (document.execCommand('copy')) return done();
+      } catch (e) {
+        // fall through to the message below
+      }
+      showStatus('Copying is blocked here: the text is selected, press Ctrl+C (Cmd+C on a Mac).', 'info');
+    }
+
+    function errorText(error) {
+      return error && error.message ? error.message : String(error);
+    }
+
+    function showStatus(message, type) {
+      clearTimeout(statusTimer);
+      document.getElementById('statusText').textContent = message;
+      document.getElementById('status').className = 'status ' + (type || 'info');
+      if (type !== 'error') statusTimer = setTimeout(hideStatus, 5000);
+    }
+
+    function hideStatus() {
+      document.getElementById('status').className = 'status hidden';
+    }
+  </script>
+</body>
+</html>

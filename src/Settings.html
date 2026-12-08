@@ -4,233 +4,222 @@
   <base target="_top">
   <meta charset="utf-8">
   <title>BudgetWise Settings</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <?!= include('Styles'); ?>
   <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-
     body {
-      font-family: 'Inter', sans-serif;
-      font-size: 14px;
-      color: #333;
-      background: #f8f9fa;
-      line-height: 1.5;
+      padding: 4px 4px 56px;
     }
 
-    .header {
-      background: linear-gradient(135deg, #4CAF50 0%, #2E7D32 100%);
-      color: white;
-      padding: 20px;
-      text-align: center;
-      border-radius: 0 0 12px 12px;
-      margin-bottom: 20px;
-    }
-
-    .header h1 { font-size: 20px; font-weight: 700; }
-
-    .container { padding: 0 20px 20px; }
-
-    .section {
-      background: white;
-      border-radius: 12px;
-      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-      margin-bottom: 20px;
-      overflow: hidden;
-    }
-
-    .section-header {
-      background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
-      padding: 15px 20px;
-      border-bottom: 1px solid #dee2e6;
-      font-weight: 600;
-      font-size: 15px;
-    }
-
-    .section-content { padding: 20px; }
-
-    .form-group { margin-bottom: 16px; }
-    .form-group:last-child { margin-bottom: 0; }
-
-    .form-label {
-      display: block;
-      margin-bottom: 8px;
-      font-weight: 600;
-      color: #333;
-      font-size: 14px;
-    }
-
-    .form-control {
-      width: 100%;
-      padding: 10px 14px;
-      border: 2px solid #e1e5e9;
+    .category-list {
+      max-height: 170px;
+      overflow-y: auto;
+      border: 1px solid #edf0f2;
       border-radius: 8px;
-      font-size: 14px;
-      font-family: inherit;
-      background: #fafafa;
-      transition: all 0.2s ease;
+      margin-bottom: 12px;
     }
 
-    .form-control:focus {
-      outline: none;
-      border-color: #4CAF50;
-      box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.1);
-      background: white;
+    .category-list .table td {
+      padding: 5px 8px;
     }
-
-    .btn {
-      background: #4CAF50;
-      color: white;
-      border: none;
-      padding: 12px 16px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-size: 13px;
-      font-weight: 600;
-      font-family: inherit;
-      width: 100%;
-    }
-
-    .btn:hover { background: #45a049; }
-    .btn:disabled { background: #c8e6c9; cursor: not-allowed; }
-
-    .alert {
-      padding: 12px 15px;
-      border-radius: 8px;
-      margin-bottom: 16px;
-      font-size: 14px;
-    }
-
-    .alert-success { background: #E8F5E8; border: 1px solid #C8E6C9; color: #2E7D32; }
-    .alert-error { background: #FFEBEE; border: 1px solid #FFCDD2; color: #C62828; }
-
-    .help-text { font-size: 12px; color: #666; margin-top: 5px; }
-
-    .loading { text-align: center; padding: 30px; color: #666; }
   </style>
 </head>
 <body>
-  <div class="header">
-    <h1>BudgetWise Settings</h1>
-  </div>
+  <div id="loading" class="loading"><div class="spinner"></div>Loading settings...</div>
 
-  <div class="container">
-    <div id="alertContainer"></div>
-    <div class="loading" id="loading">Loading settings...</div>
-
-    <div id="settingsForm" style="display: none;">
-      <div class="section">
-        <div class="section-header">Preferences</div>
-        <div class="section-content">
-          <div class="form-group">
-            <label class="form-label" for="currency">Currency</label>
-            <select class="form-control" id="currency">
-              <option value="NGN">NGN — Nigerian Naira</option>
-            </select>
-            <div class="help-text" id="currencyHelp">
-              Cross-currency rates come from GOOGLEFINANCE inside the sheet and lag the market by about 10-20 minutes.
+  <div id="content" class="hidden">
+    <div class="section">
+      <div class="section-header"><div class="section-title">Preferences for this spreadsheet</div></div>
+      <div class="section-content">
+        <form id="settingsForm">
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="currency">Currency</label>
+              <select class="form-control" id="currency"></select>
+              <p class="help-text" id="currencyHelp">Changing it re-formats existing figures. It does not convert them.</p>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="defaultAccount">Default account</label>
+              <input type="text" class="form-control" id="defaultAccount" maxlength="50" required>
+              <p class="help-text">Pre-filled when you add or import transactions.</p>
             </div>
           </div>
-
-          <div class="form-group">
-            <label class="form-label" for="dateFormat">Date Format</label>
-            <select class="form-control" id="dateFormat">
-              <option value="MM/DD/YYYY">MM/DD/YYYY</option>
-              <option value="DD/MM/YYYY">DD/MM/YYYY</option>
-              <option value="YYYY-MM-DD">YYYY-MM-DD</option>
-            </select>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="dateFormat">Date format</label>
+              <select class="form-control" id="dateFormat"></select>
+              <p class="help-text">How dates are shown in the BudgetWise sheets.</p>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="budgetPeriod">Default budget period</label>
+              <select class="form-control" id="budgetPeriod"></select>
+            </div>
           </div>
-
-          <div class="form-group">
-            <label class="form-label" for="defaultAccount">Default Account</label>
-            <input type="text" class="form-control" id="defaultAccount" placeholder="Primary">
-            <div class="help-text">Pre-filled account name for new transactions.</div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="weekStartsOn">Weeks start on</label>
+              <select class="form-control" id="weekStartsOn">
+                <option value="monday">Monday</option>
+                <option value="sunday">Sunday</option>
+              </select>
+              <p class="help-text">Decides which days count toward weekly budgets.</p>
+            </div>
           </div>
-
-          <div class="form-group">
-            <label class="form-label" for="budgetPeriod">Default Budget Period</label>
-            <select class="form-control" id="budgetPeriod">
-              <option value="monthly">Monthly</option>
-              <option value="weekly">Weekly</option>
-              <option value="yearly">Yearly</option>
-            </select>
+          <div class="button-row" style="margin-top: 0;">
+            <button type="submit" class="btn" id="saveButton">Save settings</button>
           </div>
-        </div>
+        </form>
       </div>
+    </div>
 
-      <button class="btn" id="saveBtn" onclick="save()">Save Settings</button>
+    <div class="section">
+      <div class="section-header"><div class="section-title">Categories</div></div>
+      <div class="section-content">
+        <p class="help-text" style="margin: 0 0 8px;">Categories come from the Categories sheet. To hide one, set its Active cell to FALSE there.</p>
+        <div class="category-list" id="categoryList"></div>
+        <form id="categoryForm" class="form-row" style="align-items: flex-end;">
+          <div class="form-group" style="margin-bottom: 0;">
+            <label class="form-label" for="categoryName">New category</label>
+            <input type="text" class="form-control" id="categoryName" maxlength="50" placeholder="e.g. Pets" required>
+          </div>
+          <div class="form-group" style="margin-bottom: 0; flex: 0 0 120px;">
+            <label class="form-label" for="categoryType">Type</label>
+            <select class="form-control" id="categoryType">
+              <option value="expense">Expense</option>
+              <option value="income">Income</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin-bottom: 0; flex: 0 0 auto;">
+            <button type="submit" class="btn btn-secondary" id="addCategoryButton">Add category</button>
+          </div>
+        </form>
+      </div>
     </div>
   </div>
 
+  <div id="status" class="status hidden" role="status" aria-live="polite">
+    <span id="statusText"></span>
+    <button class="status-close" onclick="hideStatus()" aria-label="Dismiss">&times;</button>
+  </div>
+
   <script>
-    function escapeHtml(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function(c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+    let statusTimer = null;
+    let categories = [];
 
-    document.addEventListener('DOMContentLoaded', loadSettings);
+    document.addEventListener('DOMContentLoaded', function() {
+      document.getElementById('settingsForm').addEventListener('submit', saveSettingsForm);
+      document.getElementById('categoryForm').addEventListener('submit', addCategoryForm);
+      google.script.run
+        .withSuccessHandler(render)
+        .withFailureHandler(function(error) {
+          document.getElementById('loading').classList.add('hidden');
+          showStatus('Could not load the settings: ' + errorText(error), 'error');
+        })
+        .getSettingsData();
+    });
 
-    function showAlert(message, type) {
-      var container = document.getElementById('alertContainer');
-      container.innerHTML = '<div class="alert alert-' + type + '">' + escapeHtml(message) + '</div>';
-      setTimeout(function() { container.innerHTML = ''; }, 5000);
+    function render(data) {
+      const currency = document.getElementById('currency');
+      currency.innerHTML = data.currencies.map(function(c) {
+        return '<option value="' + escapeHtml(c.code) + '">' + escapeHtml(c.code + ' - ' + c.name + (c.type === 'crypto' ? ' (crypto)' : '')) + '</option>';
+      }).join('');
+      currency.value = data.settings.currency;
+      const dateFormat = document.getElementById('dateFormat');
+      dateFormat.innerHTML = data.dateFormats.map(function(f) {
+        return '<option value="' + escapeHtml(f) + '">' + escapeHtml(f) + '</option>';
+      }).join('');
+      dateFormat.value = data.settings.dateFormat;
+      document.getElementById('defaultAccount').value = data.settings.defaultAccount;
+      const period = document.getElementById('budgetPeriod');
+      period.innerHTML = data.periods.map(function(p) {
+        return '<option value="' + escapeHtml(p) + '">' + escapeHtml(p.charAt(0).toUpperCase() + p.slice(1)) + '</option>';
+      }).join('');
+      period.value = data.settings.budgetPeriod;
+      document.getElementById('weekStartsOn').value = data.settings.weekStartsOn;
+      categories = data.categories;
+      renderCategories(data.needsSetup);
+      document.getElementById('loading').classList.add('hidden');
+      document.getElementById('content').classList.remove('hidden');
     }
 
-    function loadCurrencies(selectedCode) {
-      google.script.run
-        .withSuccessHandler(function(state) {
-          if (!state || !state.success) return;
-          var picker = document.getElementById('currency');
-          picker.innerHTML = '';
-          state.currencies.forEach(function(c) {
-            var option = document.createElement('option');
-            option.value = c.code;
-            option.textContent = c.code + ' — ' + c.name + (c.type === 'crypto' ? ' (crypto)' : '');
-            picker.appendChild(option);
-          });
-          picker.value = selectedCode || state.selected.code;
-          document.getElementById('currencyHelp').textContent = state.rateNote;
-        })
-        .withFailureHandler(function(error) {
-          showAlert('Could not load the currency list: ' + error.message, 'error');
-        })
-        .getCurrencyState();
+    function renderCategories(needsSetup) {
+      const list = document.getElementById('categoryList');
+      if (!categories.length) {
+        list.innerHTML = '<div class="empty-state">' + (needsSetup
+          ? 'No Categories sheet yet. Run Extensions &gt; BudgetWise &gt; Setup BudgetWise to add the default categories.'
+          : 'No categories yet. Add one below.') + '</div>';
+        return;
+      }
+      list.innerHTML = '<table class="table"><tbody>' + categories.map(function(c) {
+        return '<tr><td>' + escapeHtml(c.name) + '</td><td class="muted">' + escapeHtml(c.type) + '</td><td class="muted">' + (c.active ? '' : 'hidden') + '</td></tr>';
+      }).join('') + '</tbody></table>';
     }
 
-    function loadSettings() {
+    function saveSettingsForm(e) {
+      e.preventDefault();
+      const button = document.getElementById('saveButton');
+      button.disabled = true;
       google.script.run
-        .withSuccessHandler(function(settings) {
-          document.getElementById('loading').style.display = 'none';
-          document.getElementById('settingsForm').style.display = 'block';
-
-          loadCurrencies(settings.currency);
-          document.getElementById('dateFormat').value = settings.dateFormat || 'MM/DD/YYYY';
-          document.getElementById('defaultAccount').value = settings.defaultAccount || 'Primary';
-          document.getElementById('budgetPeriod').value = settings.budgetPeriod || 'monthly';
+        .withSuccessHandler(function(result) {
+          button.disabled = false;
+          showStatus(result.message + ' Reopen the sidebar to see the changes.', 'success');
         })
         .withFailureHandler(function(error) {
-          document.getElementById('loading').style.display = 'none';
-          showAlert('Error loading settings: ' + error.message, 'error');
+          button.disabled = false;
+          showStatus(errorText(error), 'error');
         })
-        .getSettings();
+        .saveSettings({
+          currency: document.getElementById('currency').value,
+          dateFormat: document.getElementById('dateFormat').value,
+          defaultAccount: document.getElementById('defaultAccount').value,
+          budgetPeriod: document.getElementById('budgetPeriod').value,
+          weekStartsOn: document.getElementById('weekStartsOn').value
+        });
     }
 
-    function save() {
-      var settings = {
-        currency: document.getElementById('currency').value,
-        dateFormat: document.getElementById('dateFormat').value,
-        defaultAccount: document.getElementById('defaultAccount').value.trim() || 'Primary',
-        budgetPeriod: document.getElementById('budgetPeriod').value
-      };
-
-      var btn = document.getElementById('saveBtn');
-      btn.disabled = true;
-
+    function addCategoryForm(e) {
+      e.preventDefault();
+      const button = document.getElementById('addCategoryButton');
+      button.disabled = true;
       google.script.run
-        .withSuccessHandler(function() {
-          btn.disabled = false;
-          showAlert('Settings saved.', 'success');
+        .withSuccessHandler(function(result) {
+          button.disabled = false;
+          categories.push({ name: document.getElementById('categoryName').value.trim(), type: document.getElementById('categoryType').value, active: true });
+          document.getElementById('categoryName').value = '';
+          renderCategories(false);
+          showStatus(result.message, 'success');
         })
         .withFailureHandler(function(error) {
-          btn.disabled = false;
-          showAlert('Error saving settings: ' + error.message, 'error');
+          button.disabled = false;
+          showStatus(errorText(error), 'error');
         })
-        .saveSettings(settings);
+        .addCategory({
+          name: document.getElementById('categoryName').value,
+          type: document.getElementById('categoryType').value
+        });
+    }
+
+    function escapeHtml(value) {
+      return String(value === null || value === undefined ? '' : value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function errorText(error) {
+      return error && error.message ? error.message : String(error);
+    }
+
+    function showStatus(message, type) {
+      clearTimeout(statusTimer);
+      document.getElementById('statusText').textContent = message;
+      document.getElementById('status').className = 'status ' + (type || 'info');
+      if (type !== 'error') statusTimer = setTimeout(hideStatus, 5000);
+    }
+
+    function hideStatus() {
+      document.getElementById('status').className = 'status hidden';
     }
   </script>
 </body>

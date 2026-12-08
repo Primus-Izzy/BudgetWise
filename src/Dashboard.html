@@ -4,287 +4,429 @@
   <base target="_top">
   <meta charset="utf-8">
   <title>BudgetWise Dashboard</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <?!= include('Styles'); ?>
+  <?!= include('Money'); ?>
   <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-
     body {
-      font-family: 'Inter', sans-serif;
-      font-size: 14px;
-      color: #333;
-      background: #f8f9fa;
-      line-height: 1.5;
-      padding: 20px;
+      padding: 4px 4px 56px;
     }
 
-    .summary-cards {
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .toolbar-actions select {
+      width: 190px;
+    }
+
+    .kpis {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 15px;
-      margin-bottom: 20px;
+      gap: 12px;
+      margin-bottom: 16px;
     }
 
-    .summary-card {
-      background: white;
-      padding: 20px;
+    .kpi {
+      background: #ffffff;
       border-radius: 12px;
-      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-      text-align: center;
-      position: relative;
-      overflow: hidden;
+      box-shadow: 0 1px 3px rgba(60, 64, 67, 0.2);
+      padding: 12px;
+      border-top: 3px solid #43a047;
     }
 
-    .summary-card::before {
-      content: '';
-      position: absolute;
-      top: 0; left: 0; right: 0;
-      height: 3px;
-      background: linear-gradient(90deg, #4CAF50, #81C784);
+    .kpi.expense { border-top-color: #e53935; }
+    .kpi.net { border-top-color: #1e88e5; }
+    .kpi.rate { border-top-color: #8e24aa; }
+
+    .kpi-value {
+      font-size: 20px;
+      font-weight: 700;
     }
 
-    .summary-card.expense::before { background: linear-gradient(90deg, #F44336, #EF5350); }
-    .summary-card.net::before { background: linear-gradient(90deg, #2196F3, #42A5F5); }
-
-    .card-value { font-size: 22px; font-weight: 700; margin-bottom: 5px; }
-    .card-value.positive { color: #4CAF50; }
-    .card-value.negative { color: #F44336; }
-    .card-value.neutral { color: #2196F3; }
-
-    .card-label {
-      font-size: 12px;
-      color: #666;
+    .kpi-label {
+      font-size: 11px;
       text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--muted);
       font-weight: 600;
-      letter-spacing: 0.5px;
     }
 
     .grid-2 {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 20px;
+      gap: 16px;
     }
 
-    .section {
-      background: white;
-      border-radius: 12px;
-      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-      margin-bottom: 20px;
-      overflow: hidden;
-    }
-
-    .section-header {
-      background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
-      padding: 15px 20px;
-      border-bottom: 1px solid #dee2e6;
-      font-weight: 600;
-      font-size: 15px;
-    }
-
-    .section-content { padding: 20px; }
-
-    .row-item {
+    .trend {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 10px 0;
-      border-bottom: 1px solid #f0f0f0;
+      align-items: flex-end;
       gap: 10px;
+      height: 170px;
+      padding-top: 8px;
     }
 
-    .row-item:last-child { border-bottom: none; }
+    .trend-month {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: 100%;
+      min-width: 0;
+    }
 
-    .row-label { font-weight: 500; }
-    .row-sub { font-size: 11px; color: #666; }
-
-    .amount-income { color: #4CAF50; font-weight: 600; }
-    .amount-expense { color: #F44336; font-weight: 600; }
-
-    .progress-bar {
+    .trend-bars {
+      flex: 1;
       width: 100%;
-      height: 6px;
-      background: #f0f0f0;
-      border-radius: 3px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 3px;
+    }
+
+    .bar {
+      width: 40%;
+      max-width: 22px;
+      border-radius: 4px 4px 0 0;
+      min-height: 1px;
+    }
+
+    .bar.income { background: #43a047; }
+    .bar.expense { background: #e53935; }
+
+    .trend-label {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .trend-month.selected .trend-label {
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .legend {
+      display: flex;
+      gap: 14px;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    .legend span::before {
+      content: '';
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      margin-right: 5px;
+      vertical-align: -1px;
+      background: #43a047;
+    }
+
+    .legend .expense::before {
+      background: #e53935;
+    }
+
+    .category-row {
+      margin-bottom: 9px;
+    }
+
+    .category-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      margin-bottom: 3px;
+    }
+
+    .category-name {
       overflow: hidden;
-      margin-top: 6px;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
-    .progress-fill { height: 100%; background: #4CAF50; }
-    .progress-fill.warning { background: #FF9800; }
-    .progress-fill.danger { background: #F44336; }
-
-    .empty-state {
-      text-align: center;
-      padding: 30px 20px;
-      color: #666;
-      font-size: 13px;
+    .scroll {
+      max-height: 230px;
+      overflow-y: auto;
     }
-
-    .loading { text-align: center; padding: 40px; color: #666; }
-
-    .btn {
-      background: #4CAF50;
-      color: white;
-      border: none;
-      padding: 12px 16px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-size: 13px;
-      font-weight: 600;
-      font-family: inherit;
-    }
-
-    .btn:hover { background: #45a049; }
   </style>
 </head>
 <body>
-  <div class="loading" id="loading">Loading dashboard...</div>
+  <div class="toolbar">
+    <div>
+      <h2>Financial dashboard</h2>
+      <div class="muted" id="subtitle">Loading...</div>
+    </div>
+    <div class="toolbar-actions">
+      <label class="sr-only" for="monthSelect">Month</label>
+      <select class="form-control" id="monthSelect" onchange="loadDashboard(this.value)"></select>
+      <button class="btn btn-outline btn-small" id="refreshButton" onclick="refreshDashboard()">Refresh</button>
+    </div>
+  </div>
 
-  <div id="dashboard" style="display: none;">
-    <div class="summary-cards">
-      <div class="summary-card">
-        <div class="card-value positive" id="totalIncome">&mdash;</div>
-        <div class="card-label">Income (Month)</div>
+  <div id="loading" class="loading"><div class="spinner"></div>Loading your dashboard...</div>
+
+  <div id="emptyState" class="section hidden">
+    <div class="empty-state">
+      <h3>No transactions yet</h3>
+      <p id="emptyMessage">Add transactions from the BudgetWise sidebar or import a CSV file from your bank; the dashboard is built from the Transactions sheet.</p>
+      <div class="button-row" style="justify-content: center;">
+        <button class="btn btn-warning" id="importButton" onclick="openImport()">Import a CSV file</button>
+        <button class="btn btn-outline" onclick="google.script.host.close()">Close</button>
       </div>
-      <div class="summary-card expense">
-        <div class="card-value negative" id="totalExpenses">&mdash;</div>
-        <div class="card-label">Expenses (Month)</div>
-      </div>
-      <div class="summary-card net">
-        <div class="card-value neutral" id="netAmount">&mdash;</div>
-        <div class="card-label">Net Amount</div>
-      </div>
-      <div class="summary-card">
-        <div class="card-value neutral" id="savingsRate">0%</div>
-        <div class="card-label">Savings Rate</div>
-      </div>
+    </div>
+  </div>
+
+  <div id="content" class="hidden">
+    <div class="kpis">
+      <div class="kpi"><div class="kpi-value amount-income" id="kpiIncome">-</div><div class="kpi-label">Income</div></div>
+      <div class="kpi expense"><div class="kpi-value amount-expense" id="kpiExpenses">-</div><div class="kpi-label">Expenses</div></div>
+      <div class="kpi net"><div class="kpi-value" id="kpiNet">-</div><div class="kpi-label">Net</div></div>
+      <div class="kpi rate"><div class="kpi-value" id="kpiRate">-</div><div class="kpi-label">Savings rate</div></div>
     </div>
 
     <div class="grid-2">
       <div class="section">
-        <div class="section-header">Budget Performance</div>
-        <div class="section-content" id="budgetPerformance">
-          <div class="empty-state">No budgets set.</div>
+        <div class="section-header"><div class="section-title">Income vs expenses, last 6 months</div></div>
+        <div class="section-content">
+          <div class="trend" id="trendChart" role="img"></div>
+          <div class="legend"><span>Income</span><span class="expense">Expenses</span></div>
         </div>
       </div>
-
       <div class="section">
-        <div class="section-header">Spending by Category</div>
-        <div class="section-content" id="categoryBreakdown">
-          <div class="empty-state">No expenses recorded this month.</div>
-        </div>
+        <div class="section-header"><div class="section-title">Spending by category</div></div>
+        <div class="section-content scroll" id="categoryChart"></div>
       </div>
     </div>
 
     <div class="section">
-      <div class="section-header">Recent Transactions</div>
-      <div class="section-content" id="recentTransactions">
-        <div class="empty-state">No transactions this month.</div>
+      <div class="section-header">
+        <div class="section-title">Budgets (current period)</div>
+        <span class="muted" style="font-size: 12px;">Edit limits in the Budgets sheet</span>
       </div>
+      <div class="section-content scroll" id="budgetTable"></div>
     </div>
 
-    <div style="text-align: right;">
-      <button class="btn" onclick="google.script.host.close()">Close</button>
+    <div class="section">
+      <div class="section-header">
+        <div class="section-title" id="transactionsTitle">Transactions</div>
+      </div>
+      <div class="section-content scroll" id="transactionTable"></div>
     </div>
   </div>
 
-  <script>
-    function escapeHtml(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function(c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  <div id="status" class="status hidden" role="status" aria-live="polite">
+    <span id="statusText"></span>
+    <button class="status-close" onclick="hideStatus()" aria-label="Dismiss">&times;</button>
+  </div>
 
-    function formatCurrency(amount) {
-      return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(amount || 0);
-    }
+  <script>
+    let dashboard = null;
+    let statusTimer = null;
 
     document.addEventListener('DOMContentLoaded', function() {
-      google.script.run
-        .withSuccessHandler(renderSummary)
-        .withFailureHandler(showLoadError)
-        .getFinancialSummary('month');
-
-      google.script.run
-        .withSuccessHandler(renderTransactions)
-        .withFailureHandler(function() {})
-        .getTransactions('month');
+      loadDashboard('');
     });
 
-    function showLoadError(error) {
-      document.getElementById('loading').textContent = 'Error loading dashboard: ' + error.message;
+    function loadDashboard(monthKey) {
+      setBusy(true);
+      google.script.run
+        .withSuccessHandler(function(data) {
+          setBusy(false);
+          if (!data) {
+            showStatus('The dashboard could not be loaded. Click Refresh to try again.', 'error');
+            return;
+          }
+          dashboard = data;
+          render();
+        })
+        .withFailureHandler(function(error) {
+          setBusy(false);
+          document.getElementById('loading').classList.add('hidden');
+          showStatus('Could not load the dashboard: ' + errorText(error), 'error');
+        })
+        .getDashboardData(monthKey);
     }
 
-    function renderSummary(summary) {
-      document.getElementById('loading').style.display = 'none';
-      document.getElementById('dashboard').style.display = 'block';
-
-      document.getElementById('totalIncome').textContent = formatCurrency(summary.totalIncome);
-      document.getElementById('totalExpenses').textContent = formatCurrency(summary.totalExpenses);
-      document.getElementById('savingsRate').textContent = Math.round(summary.savingsRate || 0) + '%';
-
-      var netEl = document.getElementById('netAmount');
-      netEl.textContent = formatCurrency(summary.netAmount);
-      netEl.className = 'card-value ' + (summary.netAmount > 0 ? 'positive' : (summary.netAmount < 0 ? 'negative' : 'neutral'));
-
-      renderBudgetPerformance(summary.budgetPerformance || {});
-      renderCategoryBreakdown(summary.categoryBreakdown || {});
+    function refreshDashboard() {
+      loadDashboard(dashboard ? dashboard.monthKey : '');
     }
 
-    function renderBudgetPerformance(perf) {
-      var container = document.getElementById('budgetPerformance');
-      var categories = Object.keys(perf);
-      if (categories.length === 0) return;
-
-      var html = '';
-      categories.forEach(function(category) {
-        var p = perf[category];
-        var pct = Math.min(p.performance || 0, 100);
-        var cls = p.performance >= 90 ? 'danger' : (p.performance >= 70 ? 'warning' : '');
-        html += '<div class="row-item"><div style="flex: 1;">' +
-          '<div class="row-label">' + escapeHtml(category) + '</div>' +
-          '<div class="row-sub">' + formatCurrency(p.spent) + ' of ' + formatCurrency(p.budgeted) + ' (' + escapeHtml(p.performance) + '% used)</div>' +
-          '<div class="progress-bar"><div class="progress-fill ' + cls + '" style="width: ' + pct + '%"></div></div>' +
-        '</div></div>';
-      });
-      container.innerHTML = html;
+    function render() {
+      document.getElementById('loading').classList.add('hidden');
+      fillMonths();
+      document.getElementById('subtitle').textContent = dashboard.monthLabel;
+      if (!dashboard.hasData) {
+        document.getElementById('content').classList.add('hidden');
+        document.getElementById('emptyState').classList.remove('hidden');
+        if (dashboard.needsSetup) {
+          document.getElementById('emptyMessage').textContent = 'BudgetWise is not set up in this spreadsheet yet. Choose Extensions > BudgetWise > Setup BudgetWise, then add or import transactions.';
+        }
+        return;
+      }
+      document.getElementById('emptyState').classList.add('hidden');
+      document.getElementById('content').classList.remove('hidden');
+      renderKpis();
+      renderTrend();
+      renderCategories();
+      renderBudgets();
+      renderTransactions();
     }
 
-    function renderCategoryBreakdown(breakdown) {
-      var container = document.getElementById('categoryBreakdown');
-      var rows = Object.keys(breakdown)
-        .map(function(category) { return { category: category, expense: breakdown[category].expense || 0 }; })
-        .filter(function(r) { return r.expense > 0; })
-        .sort(function(a, b) { return b.expense - a.expense; });
-
-      if (rows.length === 0) return;
-
-      var html = '';
-      rows.forEach(function(r) {
-        html += '<div class="row-item">' +
-          '<div class="row-label">' + escapeHtml(r.category) + '</div>' +
-          '<div class="amount-expense">' + formatCurrency(r.expense) + '</div>' +
-        '</div>';
-      });
-      container.innerHTML = html;
+    function fillMonths() {
+      const select = document.getElementById('monthSelect');
+      select.innerHTML = dashboard.months.map(function(month) {
+        return '<option value="' + escapeHtml(month.key) + '">' + escapeHtml(month.label) + '</option>';
+      }).join('');
+      select.value = dashboard.monthKey;
     }
 
-    function renderTransactions(transactions) {
-      var container = document.getElementById('recentTransactions');
-      var list = (transactions || []).slice(0, 10);
-      if (list.length === 0) return;
+    function renderKpis() {
+      const s = dashboard.summary;
+      document.getElementById('kpiIncome').textContent = money(s.totalIncome);
+      document.getElementById('kpiExpenses').textContent = money(s.totalExpenses);
+      const net = document.getElementById('kpiNet');
+      net.textContent = money(s.netAmount);
+      net.className = 'kpi-value ' + (s.netAmount < 0 ? 'amount-expense' : 'amount-income');
+      document.getElementById('kpiRate').textContent = s.totalIncome > 0 ? s.savingsRate + '%' : '-';
+    }
 
-      var html = '';
-      list.forEach(function(t) {
-        var type = t.type || 'expense';
-        var amount = parseFloat(t.amount) || 0;
-        var date = t.date ? new Date(t.date).toLocaleDateString() : '';
-        html += '<div class="row-item">' +
-          '<div>' +
-            '<div class="row-label">' + escapeHtml(t.description) + '</div>' +
-            '<div class="row-sub">' + escapeHtml(t.category) + ' • ' + escapeHtml(date) + ' • ' + escapeHtml(t.account) + '</div>' +
+    function renderTrend() {
+      const max = dashboard.trend.reduce(function(m, month) { return Math.max(m, month.income, month.expenses); }, 0) || 1;
+      const height = function(value) { return Math.max(0, Math.round(value / max * 100)); };
+      const chart = document.getElementById('trendChart');
+      chart.setAttribute('aria-label', dashboard.trend.map(function(m) {
+        return m.label + ': income ' + money(m.income) + ', expenses ' + money(m.expenses);
+      }).join('; '));
+      chart.innerHTML = dashboard.trend.map(function(month) {
+        return '<div class="trend-month' + (month.key === dashboard.monthKey ? ' selected' : '') + '">' +
+          '<div class="trend-bars">' +
+            '<div class="bar income" style="height: ' + height(month.income) + '%" title="' + escapeHtml(month.label + ' income: ' + money(month.income)) + '"></div>' +
+            '<div class="bar expense" style="height: ' + height(month.expenses) + '%" title="' + escapeHtml(month.label + ' expenses: ' + money(month.expenses)) + '"></div>' +
           '</div>' +
-          '<div class="' + (type === 'income' ? 'amount-income' : 'amount-expense') + '">' +
-            (type === 'income' ? '+' : '-') + formatCurrency(Math.abs(amount)) +
-          '</div>' +
+          '<div class="trend-label">' + escapeHtml(month.label) + '</div>' +
         '</div>';
-      });
-      container.innerHTML = html;
+      }).join('');
+    }
+
+    function renderCategories() {
+      const container = document.getElementById('categoryChart');
+      const categories = dashboard.categories.filter(function(c) { return c.amount > 0; });
+      if (!categories.length) {
+        container.innerHTML = '<div class="empty-state">No expenses in ' + escapeHtml(dashboard.monthLabel) + '.</div>';
+        return;
+      }
+      const max = categories[0].amount;
+      container.innerHTML = categories.map(function(c) {
+        return '<div class="category-row">' +
+          '<div class="category-top"><span class="category-name">' + escapeHtml(c.category) + '</span>' +
+          '<span class="nowrap">' + escapeHtml(money(c.amount)) + ' <span class="muted">(' + c.share + '%)</span></span></div>' +
+          '<div class="progress-bar"><div class="progress-fill" style="width: ' + Math.round(c.amount / max * 100) + '%; background: ' + escapeHtml(safeColor(c.color)) + ';"></div></div>' +
+        '</div>';
+      }).join('');
+    }
+
+    function renderBudgets() {
+      const container = document.getElementById('budgetTable');
+      if (!dashboard.budgets.length) {
+        container.innerHTML = '<div class="empty-state">No budgets yet. Create one from the BudgetWise sidebar (New budget).</div>';
+        return;
+      }
+      container.innerHTML = '<table class="table"><thead><tr><th>Category</th><th>Period</th><th class="num">Limit</th><th class="num">Spent</th><th class="num">Remaining</th><th style="width: 22%;">Used</th><th>Status</th></tr></thead><tbody>' +
+        dashboard.budgets.map(function(b) {
+          const css = b.status === 'Over budget' ? 'danger' : b.status === 'Near limit' ? 'warning' : '';
+          return '<tr>' +
+            '<td>' + escapeHtml(b.category) + '</td>' +
+            '<td>' + escapeHtml(b.period) + '<div class="muted" style="font-size: 11px;">' + escapeHtml(b.periodLabel) + '</div></td>' +
+            '<td class="num">' + escapeHtml(money(b.budgeted)) + '</td>' +
+            '<td class="num">' + escapeHtml(money(b.spent)) + '</td>' +
+            '<td class="num' + (b.remaining < 0 ? ' amount-expense' : '') + '">' + escapeHtml(money(b.remaining)) + '</td>' +
+            '<td><div class="progress-bar"><div class="progress-fill ' + css + '" style="width: ' + Math.min(Math.max(b.percentUsed, 0), 100) + '%"></div></div><div class="muted" style="font-size: 11px;">' + b.percentUsed + '%</div></td>' +
+            '<td><span class="badge ' + css + '">' + escapeHtml(b.status) + '</span></td>' +
+          '</tr>';
+        }).join('') + '</tbody></table>';
+    }
+
+    function renderTransactions() {
+      const container = document.getElementById('transactionTable');
+      const shown = dashboard.transactions.length;
+      document.getElementById('transactionsTitle').textContent = 'Transactions in ' + dashboard.monthLabel +
+        (dashboard.transactionTotal > shown ? ' (latest ' + shown + ' of ' + dashboard.transactionTotal + ')' : '');
+      if (!shown) {
+        container.innerHTML = '<div class="empty-state">No transactions in ' + escapeHtml(dashboard.monthLabel) + '.</div>';
+        return;
+      }
+      container.innerHTML = '<table class="table"><thead><tr><th>Date</th><th>Description</th><th>Category</th><th>Account</th><th class="num">Amount</th></tr></thead><tbody>' +
+        dashboard.transactions.map(function(t) {
+          const moneyIn = t.flow >= 0;
+          return '<tr>' +
+            '<td class="nowrap">' + escapeHtml(t.dateLabel) + '</td>' +
+            '<td>' + escapeHtml(t.description) + '</td>' +
+            '<td>' + escapeHtml(t.category) + '</td>' +
+            '<td>' + escapeHtml(t.account) + '</td>' +
+            '<td class="num ' + (moneyIn ? 'amount-income' : 'amount-expense') + '">' + (moneyIn ? '+' : '&minus;') + escapeHtml(money(Math.abs(t.flow))) + '</td>' +
+          '</tr>';
+        }).join('') + '</tbody></table>';
+    }
+
+    function openImport() {
+      const button = document.getElementById('importButton');
+      button.disabled = true;
+      google.script.run
+        .withSuccessHandler(function() { button.disabled = false; })
+        .withFailureHandler(function(error) {
+          button.disabled = false;
+          showStatus(errorText(error), 'error');
+        })
+        .showImportTransactions();
+    }
+
+    function setBusy(busy) {
+      document.getElementById('refreshButton').disabled = busy;
+      document.getElementById('monthSelect').disabled = busy;
+    }
+
+    function money(amount) {
+      return formatMoney(amount, dashboard ? dashboard.currency : null);
+    }
+
+    function escapeHtml(value) {
+      return String(value === null || value === undefined ? '' : value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function safeColor(color) {
+      return /^#[0-9a-f]{6}$/i.test(color || '') ? color : '#43a047';
+    }
+
+    function errorText(error) {
+      return error && error.message ? error.message : String(error);
+    }
+
+    function showStatus(message, type) {
+      clearTimeout(statusTimer);
+      document.getElementById('statusText').textContent = message;
+      document.getElementById('status').className = 'status ' + (type || 'info');
+      if (type !== 'error') statusTimer = setTimeout(hideStatus, 4000);
+    }
+
+    function hideStatus() {
+      document.getElementById('status').className = 'status hidden';
     }
   </script>
 </body>
