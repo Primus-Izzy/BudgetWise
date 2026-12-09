@@ -12,7 +12,7 @@ Check the classification Google shows for each scope on the consent screen's Dat
 
 ## 1. Prepare your computer (once)
 
-1. Install [Node.js](https://nodejs.org) 20 or later and [Git](https://git-scm.com).
+1. Install [Node.js](https://nodejs.org) 22 or later and [Git](https://git-scm.com).
 2. Turn on the Apps Script API for your Google account: <https://script.google.com/home/usersettings>.
 3. In this folder: `npm install`, then `npm run deploy -- login` (opens a browser to sign in).
 
@@ -31,8 +31,10 @@ written for BudgetWise and served by GitHub Pages:
 They are published from the `Primus-Izzy.github.io` repository (Settings > Pages > Deploy from
 branch `main`, folder `/`). For the OAuth consent screen, Google must see that you own the domain:
 in [Google Search Console](https://search.google.com/search-console) add the URL-prefix property
-`https://primus-izzy.github.io/`, choose *HTML file* verification, commit the downloaded file to the root of the
-`Primus-Izzy.github.io` repository, and press Verify. One verification covers all add-ons.
+`https://primus-izzy.github.io/`, choose *HTML file* verification, and put the downloaded file in `publish/site-extra/` of
+the GSheet-Addons repository (the website is rebuilt from that repository each time it is published,
+so a file committed straight to `Primus-Izzy.github.io` would be removed). Once the website has been
+published again with the file, press Verify. One verification covers all add-ons.
 
 ## 3. Create the Apps Script project
 
@@ -67,8 +69,8 @@ In the Cloud console open **Google Auth Platform** (formerly *OAuth consent scre
 
 | Scope | What users see | Justification to paste |
 |---|---|---|
-| `https://www.googleapis.com/auth/script.container.ui` | Display and run third-party web content in prompts and sidebars inside Google applications | Shows the BudgetWise menu, sidebar and dialogs inside Google Sheets. |
 | `https://www.googleapis.com/auth/spreadsheets.currentonly` | View and manage the spreadsheet you use the add-on in | Reads and writes the BudgetWise sheets (transactions, budgets, categories, monthly summary, recurring transactions, savings goals, debts) in the spreadsheet where the add-on is used. No other spreadsheet is accessed. |
+| `https://www.googleapis.com/auth/script.container.ui` | Display and run third-party web content in prompts and sidebars inside Google applications | Shows the BudgetWise menu, sidebar and dialogs inside Google Sheets. |
 
 - **Verification**: submit the app for verification. Record a short screen video (unlisted YouTube
   link) that shows installing BudgetWise, the consent screen with the scopes above, and each feature
